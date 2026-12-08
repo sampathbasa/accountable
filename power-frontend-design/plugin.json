@@ -1,0 +1,14 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "frontend-design",
+  "version": "1.0.0",
+  "description": "Guidance for distinctive, intentional visual design when building or reshaping UI. Packaged from Anthropic's frontend-design skill.",
+  "author": {
+    "name": "Anthropic",
+    "url": "https://github.com/anthropics/skills"
+  },
+  "keywords": ["frontend", "ui", "design", "css", "layout", "typography", "landing page", "web design", "component", "styling"],
+  "homepage": "https://github.com/anthropics/skills/tree/main/skills/frontend-design",
+  "repository": "https://github.com/anthropics/skills",
+  "license": "Apache-2.0"
+}
