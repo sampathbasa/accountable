@@ -18,7 +18,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 Every table has a search box, columns you can sort by clicking their headings, a way to add a new record, and edit and delete on each row. That's how we add a new deal, a new lead or a new customer. Deleting asks first, and says what will happen to the records linked to the one being deleted:
 
-- Deleting an organization also deletes its contacts, its deals and their activities.
+- Deleting an organization also deletes its contacts, its deals and their activities. It can't be deleted while one of its contacts is the main contact on another organization's deal. The app names those contacts and deals, so the user can change the deals' main contact first.
 - A contact who is the main contact on any deal can't be deleted. The app says which deals are blocking it, so the user can change their main contact or delete them first. Deleting a contact deletes the activities linked only to that contact; an activity also linked to a deal stays on the deal.
 - Deleting a deal deletes the activities linked only to that deal, including its stage-change entries; an activity also linked to a contact stays on the contact.
 
