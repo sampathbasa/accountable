@@ -1,1 +1,3 @@
-The project has not yet started.
+The project has not yet started building.
+
+- `docs/intent.md` has been clarified through an interview: target user, data size, deletion rules, required fields, stage probabilities, activity links, date handling, the dashboard's follow-up window and sign-off.
