@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Accountable mockup 1, Ledger: Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ledger.css">
+<script src="../shared/data.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar" data-current="pipeline"></nav>
+  <main>
+    <header class="page-head">
+      <div class="board-head">
+        <div>
+          <h1>Pipeline</h1>
+          <p class="sub" id="sub"></p>
+        </div>
+        <div class="board-figs" id="boardFigs"></div>
+      </div>
+      <div class="board-tools">
+        <label class="search" id="search"></label>
+        <button class="btn primary" id="add"></button>
+      </div>
+    </header>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+<script src="ledger.js"></script>
+<script>
+  document.getElementById('add').innerHTML = icon('plus', 16) + 'Add deal';
+  document.getElementById('search').innerHTML = icon('search', 16) + 'Search deals';
+  document.getElementById('sub').textContent = openCount + ' open deals';
+  document.getElementById('boardFigs').innerHTML = `
+    <div><p class="label">Open value</p><p class="value num">${money(openValue)}</p></div>
+    <div><p class="label">Expected revenue</p><p class="value num">${money(openExpected)}</p></div>`;
+
+  // Shown mid-drag: "Scheduling upgrade" is being carried from Proposal to Negotiation.
+  const dragged = 'Scheduling upgrade';
+  const limit = { won: 5, lost: 4 };
+
+  function card(key, [name, org, value, close], extra = '') {
+    const st = stage(key), late = isLate(key, close);
+    const closeLabel = key === 'won' || key === 'lost' ? 'Closed ' + shortDate(close) : 'Close ' + shortDate(close);
+    return `<article class="card ${late ? 'late' : ''} ${extra}">
+      <p class="org">${org}</p>
+      <p class="name">${name}</p>
+      <div class="row"><span class="val">${money(value)}</span><span class="num muted">${st.prob}%</span></div>
+      <div class="row"><span class="close">${closeLabel}</span>${late ? '<span class="late-badge">Late</span>' : ''}</div>
+    </article>`;
+  }
+
+  document.getElementById('board').innerHTML = STAGES.map((st) => {
+    const t = stageTotals(st.key), closed = st.key === 'won' || st.key === 'lost';
+    let rows = DEALS[st.key];
+    const shown = closed ? rows.slice(0, limit[st.key]) : rows;
+    let cards = shown.filter((r) => r[0] !== dragged).map((r) => card(st.key, r)).join('');
+    if (st.key === 'negotiation') {
+      const d = DEALS.proposal.find((r) => r[0] === dragged);
+      const parts = shown.map((r) => card(st.key, r));
+      parts.splice(1, 0, card('proposal', d, 'dragging'));
+      cards = parts.join('');
+    }
+    const foot = closed
+      ? `<p class="col-foot muted">${rows.length > shown.length ? (rows.length - shown.length) + ' more below. ' : ''}Closed before 10 Sep: see <a href="#">Deals</a></p>`
+      : `<button class="add-in">${icon('plus', 15)}Add deal</button>`;
+    const figs = closed
+      ? `<span class="num big">${moneyShort(t.value)}</span><span class="muted">Closed in the last 90 days</span>`
+      : `<span class="num big">${moneyShort(t.value)}</span><span class="muted"><span class="num">${moneyShort(t.expected)}</span> expected</span>`;
+    return `<section class="col ${closed ? 'closed' : ''}">
+      <div class="col-head">
+        <div class="col-title"><span class="pill"><i style="background:${st.color}"></i>${st.name}</span><span class="count">${t.count}</span></div>
+        <div class="col-figs">${figs}</div>
+      </div>
+      ${cards}
+      ${foot}
+    </section>`;
+  }).join('');
+</script>
+</body>
+</html>

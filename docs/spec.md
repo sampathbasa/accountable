@@ -1,6 +1,6 @@
 # Spec: the Accountable MVP
 
-This spec turns `docs/intent.md` into requirements and a design that `docs/plan.md` can be built from. If the two disagree, intent.md wins, except where a concern below has been decided otherwise. The look follows the brand skill in `.kiro/skills/brand/SKILL.md`.
+This spec turns `docs/intent.md` into requirements and a design that `docs/plan.md` can be built from. If the two disagree, intent.md wins, except where a concern below has been decided otherwise. The look follows the brand skill in `.kiro/skills/brand/SKILL.md` and the chosen mockup, direction 2 "Stage colors" in `docs/mockups/2-stage-colors/` (section 2.12).
 
 ## Concerns
 
@@ -169,8 +169,8 @@ Every delete opens a dialog first. It names the record, says what else will be d
 - **R6.2** Revenue won, a line chart: revenue from deals won in each of the last 12 calendar months, including this one, by close date.
 - **R6.3** Deals won and lost, a bar chart: the number of deals won and lost in each of the same 12 months, side by side.
 - **R6.4** Sales funnel: value and number of deals reaching each stage from New to Won, as concern 5 describes, with the percentage carried from one stage to the next.
-- **R6.5** Pipeline by stage: one bar per open stage, showing its value and expected revenue. Clicking a bar opens the pipeline.
-- **R6.6** Follow-ups: overdue ones first, oldest first, then upcoming ones, soonest first. Each shows the date, the contact or deal it's for and the description. A checkbox marks it done, and it leaves the list.
+- **R6.5** Pipeline by stage: a ribbon in the top panel with one block per open stage, sized by its value and filled with its stage color. Each block shows the stage and its value, and under it the number of deals and the expected revenue. Clicking a block opens the pipeline.
+- **R6.6** Follow-ups: overdue ones first, oldest first, then upcoming ones, soonest first. Each shows the date as a small tile, the description and the contact or deal it's for. Overdue tiles are in Raspberry. The panel's header has two counts, "4 overdue" and "6 this week", that filter the list. A checkbox marks a follow-up done, and it leaves the list.
 - **R6.7** Recent activity: the 10 newest activities and stage changes, newest first, each linking to its contact or deal.
 - **R6.8** Every figure links to the screen behind it.
 
@@ -238,15 +238,17 @@ Every delete opens a dialog first. It names the record, says what else will be d
 | Use | Color |
 |---|---|
 | Page background | `#F0F4F5` |
-| Panels, cards, dialogs | White, 12px rounded corners, no outline, a soft shadow (`0 1px 3px rgba(7,59,76,0.08)`) |
+| Panels and dialogs | White, 18px rounded corners, no outline, a soft shadow (`0 1px 3px rgba(7,59,76,0.08)`) |
+| Cards and column headers | 14px rounded corners |
 | Text | Midnight `#073B4C` |
 | Secondary text | Midnight at 65% |
-| Primary button | Sea Green `#06D6A0`, Midnight text |
-| Secondary button | White, Midnight text |
+| Primary button | Midnight `#073B4C`, white text, fully rounded |
+| Secondary button | White, Midnight text, fully rounded |
 | Danger button (Delete) | Raspberry dark `#C63A5C`, white text |
 | Links and focus rings | Cerulean dark `#0E789A` |
-| Late and overdue | Raspberry dark `#C63A5C` text, Raspberry `#EF476F` at 12% behind badges |
-| Sidebar | Midnight `#073B4C`, Sea Mist `#CDD8DB` text, Sea Green for the current page |
+| Late and overdue | Raspberry dark `#C63A5C` text, Raspberry `#EF476F` at 12% behind badges and date tiles |
+| Sidebar | A white panel that floats 16px from the page edges. Menu text in Midnight at 65%. The current page is a Sea Green block with Midnight text |
+| Logo | A ring in the four open stage colors, with "Accountable" beside it |
 
 Darker shades for small text on white or the page background, each at least 4.5:1:
 
@@ -271,7 +273,9 @@ Darker shades for small text on white or the page background, each at least 4.5:
 
 **Contact status badges:** Lead in Marigold, Qualified in Cerulean, Customer in Sea Green, using the badge shades above.
 
-**Charts:** revenue won line in Sea Green with a light Sea Green fill under it (the one gradient on the dashboard). Won bars in Sea Green, lost bars in grey. Funnel stages in the stage colors. Gridlines in Midnight at 8%. Axis labels in JetBrains Mono, 12px.
+**Solid stage blocks:** the ribbon, the funnel and the pipeline's column headers are filled with the stage color. Text on New, Qualified, Proposal and Lost is Midnight. Negotiation blocks use the darker Cerulean `#0E789A` with white text, and Won blocks are Midnight with white text, so all text keeps at least 4.5:1.
+
+**Charts:** revenue won line in Sea Green with a light Sea Green fill under it (the one gradient on the dashboard). Won bars in Sea Green, lost bars in grey. The funnel is drawn as a funnel: one band per stage from New to Won, each wider at the top than the bottom, with its value, deal count and percentage carried on beside it. Gridlines in Midnight at 8%. Axis labels in JetBrains Mono, 12px.
 
 **Avoid:** borders along one edge of a panel, a line across the top of the page, and gradients beyond the one under the revenue line.
 
@@ -286,21 +290,27 @@ Darker shades for small text on white or the page background, each at least 4.5:
 
 ### 2.3 Layout
 
-- A fixed sidebar on the left, 240px wide: the Accountable logo and tagline, then Dashboard, Pipeline, Deals, Contacts, Organizations, each with an icon.
-- The main area has the page title and its main button on one row, then the content, with 32px padding.
+- A sidebar on the left, 224px wide, as a white panel 16px in from the page edges: the logo and tagline, then Dashboard, Pipeline, Deals, Contacts, Organizations, each with an icon.
+- The main area has the page title and its main buttons on one row, then the content, with 24px between panels.
 - Tables sit in a white panel. Rows are 48px high, with a hover shade of `#F0F4F5`.
 - Record pages have two columns: details on the left (360px), and linked records and the timeline on the right.
 - Forms open in a dialog 520px wide. Required fields are marked "Required". Errors show under the field.
-- Messages after an action (saved, deleted, move refused) appear at the bottom right for 4 seconds.
+- Messages after an action (saved, deleted, move refused, the offer in R3.9) appear at the bottom right for 4 seconds, or 10 seconds for R3.9.
 
-**Dashboard grid**, top to bottom:
+**Dashboard grid**, top to bottom, as in `docs/mockups/2-stage-colors/dashboard.png`:
 
-1. Four figure cards in a row.
-2. Revenue won (two-thirds width) beside Follow-ups (one-third).
-3. Sales funnel (half) beside Deals won and lost (half).
-4. Pipeline by stage (two-thirds) beside Recent activity (one-third).
+1. One wide panel. Open pipeline is the largest figure, 40px, with its deal count. Expected revenue sits beside it. Won this month and Follow-ups due ("4 / 6", overdue in Raspberry) are on the right. The pipeline-by-stage ribbon (R6.5) runs under them across the full width.
+2. Revenue won (half) beside the Sales funnel (half).
+3. Deals won and lost, Follow-ups and Recent activity, a third each.
 
-**Pipeline board:** six columns, each at least 220px wide, scrolling sideways if the screen is narrow. Each column is a rounded panel in `#E4ECEE` with a 4px stage-colored bar in its header pill (inside the header, not along the panel's edge). Cards are white panels with 8px rounded corners.
+**Pipeline board**, as in `docs/mockups/2-stage-colors/pipeline.png`:
+
+- The header row has the page title, a small panel with the board's open value and expected revenue, the search box and Add deal.
+- Six columns: the four open ones share the width equally, and Won and Lost are a little narrower, so all six fit at 1280px. Below that, the board scrolls sideways.
+- Each column starts with a solid stage-colored header block. It shows the stage name, the card count, the total value in large JetBrains Mono, and the expected revenue. Won and Lost say "Last 90 days" instead.
+- Open columns have an Add deal button straight under the header. Won and Lost end with a note linking to older deals in Deals.
+- Cards are white, with the value and a probability pill in the stage's badge colors on the first line, then the deal name, the organization and the close date.
+- While dragging, the card tilts slightly and lifts with a deeper shadow, and a dashed outline shows where it will drop.
 
 ### 2.4 Architecture
 
@@ -421,3 +431,23 @@ backend/
 ### 2.11 Sign-off
 
 Success criterion 8 in the intent is the sign-off. Someone uses the app in Chrome as a salesperson would, through every section and action above, checks each screen by eye against this spec and the chosen mockup, and sees no console errors.
+
+### 2.12 Chosen mockup
+
+On 2026-12-09 the user chose direction 2, "Stage colors", from the three in `docs/mockups/`. Its screenshots, `docs/mockups/2-stage-colors/dashboard.png` and `pipeline.png`, are the reference for how the dashboard and the pipeline should look. Sections 2.1 and 2.3 have been updated to match it.
+
+**Why:** the stage colors make the pipeline easy to read at a glance. Each stage has one color, and it's the same on the dashboard's band of blocks, in the funnel and in the board's column headers. A salesperson can see where the value sits without reading the labels.
+
+**What it changed in this spec:**
+
+- The sidebar is a white floating panel instead of a Midnight one, and primary buttons are Midnight instead of Sea Green.
+- The dashboard opens with one wide panel. Its figures sit above a ribbon of stage-colored blocks, which is the pipeline-by-stage visual (R6.5).
+- The funnel is drawn as a funnel shape.
+- The pipeline's column headers are solid blocks in the stage colors.
+
+**Turned down:**
+
+- Direction 1, "Ledger", which followed the first draft of this spec.
+- Direction 3, "Today first", which had a dark follow-ups panel and a dense board.
+
+Both stay in `docs/mockups/` for reference. The mockups' sample figures are for illustration only. The app's figures come from its own sample data (section 1.7).

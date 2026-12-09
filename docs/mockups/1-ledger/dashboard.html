@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Accountable mockup 1, Ledger: Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ledger.css">
+<script src="../shared/data.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar" data-current="dashboard"></nav>
+  <main>
+    <header class="page-head">
+      <div>
+        <h1>Dashboard</h1>
+        <p class="sub">Wednesday 9 December 2026</p>
+      </div>
+      <div class="actions">
+        <button class="btn">Log activity</button>
+        <button class="btn primary" id="add"></button>
+      </div>
+    </header>
+
+    <section class="panel figures" id="figures"></section>
+
+    <div class="grid two-one">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Revenue won</h2>
+          <p class="muted">Last 12 months, by close date. <span class="num" id="yearTotal"></span> in total. December is still running</p>
+        </div>
+        <div id="line"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Follow-ups</h2>
+          <p class="muted"><span class="alert-text">4 overdue</span>, 6 due in the next 7 days</p>
+        </div>
+        <ul class="follow" id="follow"></ul>
+      </section>
+    </div>
+
+    <div class="grid halves">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Sales funnel</h2>
+          <p class="muted">Value of deals added in the last 12 months that reached each stage</p>
+        </div>
+        <div class="funnel" id="funnel"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Deals won and lost</h2>
+          <p class="muted"><span class="key won"></span>Won 41 <span class="key lost"></span>Lost 15</p>
+        </div>
+        <div id="bars"></div>
+      </section>
+    </div>
+
+    <div class="grid two-one">
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Pipeline by stage</h2>
+          <p class="muted">Open deals. Solid bar is expected revenue, light bar is full value</p>
+        </div>
+        <div class="bystage" id="bystage"></div>
+        <div class="bytotal"><span>All open deals</span><span><span class="num" id="byTotal"></span></span></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Recent activity</h2></div>
+        <ul class="recent" id="recent"></ul>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="ledger.js"></script>
+<script>
+  document.getElementById('add').innerHTML = icon('plus', 16) + 'Add deal';
+  document.getElementById('yearTotal').textContent = money(sum(REVENUE_WON));
+
+  const figs = [
+    ['Open pipeline', money(openValue), openCount + ' open deals'],
+    ['Expected revenue', money(openExpected), 'Value times probability of close'],
+    ['Won this month', money(46200), '2 deals so far in December'],
+    ['Follow-ups due', '4 <small>overdue</small> 6 <small>this week</small>', 'Due by 16 Dec'],
+  ];
+  document.getElementById('figures').innerHTML = figs.map(([l, v, s], i) =>
+    `<div class="figure"><p class="label">${l}</p><p class="value num${i === 3 ? ' split' : ''}">${v}</p><p class="muted">${s}</p></div>`).join('');
+
+  document.getElementById('line').innerHTML = lineChart({ w: 820, h: 440 });
+  document.getElementById('bars').innerHTML = wonLostBars({ w: 560, h: 236 });
+
+  document.getElementById('follow').innerHTML = FOLLOW_UPS.slice(0, 6).map((f) => `
+    <li class="${isOverdue(f.date) ? 'overdue' : ''}">
+      <span class="check" aria-label="Mark done"></span>
+      <div>
+        <p class="title">${f.text}</p>
+        <p class="muted">${f.who}, ${f.org}</p>
+      </div>
+      <span class="date num">${shortDate(f.date)}</span>
+    </li>`).join('') + '<li class="more"><a href="#">Show all 10</a></li>';
+
+  const funnelTop = FUNNEL[0].value;
+  document.getElementById('funnel').innerHTML = FUNNEL.map((f, i) => {
+    const st = stage(f.key);
+    const pct = i ? Math.round((f.value / FUNNEL[i - 1].value) * 100) + '% carried on' : '';
+    return `<div class="frow">
+      <span class="fname">${st.name}</span>
+      <div class="ftrack"><div class="fbar" style="width:${(f.value / funnelTop) * 100}%;background:${st.color}"></div></div>
+      <span class="fval num">${moneyShort(f.value)}</span>
+      <span class="fmeta muted">${f.deals} deals${pct ? '<br>' + pct : ''}</span>
+    </div>`;
+  }).join('');
+
+  const maxStage = Math.max(...OPEN.map((k) => stageTotals(k).value));
+  document.getElementById('bystage').innerHTML = OPEN.map((k) => {
+    const st = stage(k), t = stageTotals(k);
+    return `<div class="srow">
+      <span class="badge" style="background:${st.tint};color:${st.ink}">${st.name}</span>
+      <div class="strack"><div class="sfull" style="width:${(t.value / maxStage) * 100}%;background:${st.tint}">
+        <div class="sexp" style="width:${st.prob}%;background:${st.color}"></div></div></div>
+      <span class="num sval">${money(t.value)}</span>
+      <span class="num muted sexpv">${money(t.expected)} expected</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('byTotal').textContent = money(openValue) + ', ' + money(openExpected) + ' expected';
+  document.getElementById('recent').innerHTML = RECENT.slice(0, 5).map((r) => `
+    <li><span class="ricon ${r.type}">${icon(r.type === 'stage' ? 'stage' : r.type, 15)}</span>
+      <div style="min-width:0"><p><strong>${r.who}</strong>, ${r.org}</p><p class="muted">${r.text}</p></div>
+      <span class="when muted">${r.when}</span></li>`).join('');
+</script>
+</body>
+</html>

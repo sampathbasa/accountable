@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Accountable mockup 3, Today first: Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="today.css">
+<script src="../shared/data.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail" data-current="dashboard"></nav>
+  <main>
+    <header class="page-head">
+      <div>
+        <p class="muted">Dashboard</p>
+        <h1>Wednesday 9 December</h1>
+      </div>
+      <div class="actions">
+        <button class="btn">Log activity</button>
+        <button class="btn primary" id="add"></button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="chart-title"><h2>Follow-ups</h2><span class="muted">4 overdue, 6 in the next 7 days</span></div>
+        <p class="group over">Overdue</p>
+        <ul class="today" id="overdue"></ul>
+        <p class="group">Next 7 days</p>
+        <ul class="today" id="upcoming"></ul>
+      </div>
+      <div>
+        <div class="hero-figs" id="figs"></div>
+        <div class="chart-title"><h2>Revenue won</h2><span class="muted">Last 12 months. <span class="num" id="yearTotal"></span> in total</span></div>
+        <div id="line"></div>
+      </div>
+    </section>
+
+    <div class="grid three">
+      <section class="panel">
+        <div class="panel-head"><h2>Sales funnel</h2><span class="muted">Deals added in the last 12 months</span></div>
+        <div class="steps" id="steps"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head">
+          <h2>Deals won and lost</h2>
+          <p class="muted"><span class="key" style="background:#06D6A0"></span>Won <span class="key" style="background:#9DB0B6"></span>Lost</p>
+        </div>
+        <div id="bars"></div>
+        <div class="panel-head" style="margin:22px 0 10px"><h2>Pipeline by stage</h2><a href="#">Open the pipeline</a></div>
+        <div class="steps" id="bystage"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Recent activity</h2><a href="#">See all</a></div>
+        <ul class="timeline" id="recent"></ul>
+      </section>
+    </div>
+  </main>
+</div>
+<script src="today.js"></script>
+<script>
+  document.getElementById('add').innerHTML = icon('plus', 16) + 'Add deal';
+  document.getElementById('yearTotal').textContent = money(sum(REVENUE_WON));
+
+  const fu = (f) => `<li class="${isOverdue(f.date) ? 'overdue' : ''}"><span class="check"></span>
+    <div><p class="t">${f.text}</p><p class="muted">${f.who}, ${f.org}</p></div><span class="d">${shortDate(f.date)}</span></li>`;
+  document.getElementById('overdue').innerHTML = FOLLOW_UPS.filter((f) => isOverdue(f.date)).map(fu).join('');
+  document.getElementById('upcoming').innerHTML = FOLLOW_UPS.filter((f) => !isOverdue(f.date)).slice(0, 3).map(fu).join('') +
+    '<li style="display:block"><a href="#" style="color:#06D6A0">Show 3 more</a></li>';
+
+  document.getElementById('figs').innerHTML = `
+    <div><p class="label">Open pipeline</p><p class="value num">${money(openValue)}</p><div class="stack">${openStack()}</div></div>
+    <div><p class="label">Expected revenue</p><p class="value num">${money(openExpected)}</p><p class="muted">${openCount} open deals</p></div>
+    <div><p class="label">Won this month</p><p class="value num sea">US$46,200</p><p class="muted">2 deals</p></div>
+    <div><p class="label">Follow-ups due</p><p class="value num"><span style="color:#FF8FA8">4</span> / 6</p><p class="muted">Overdue / next 7 days</p></div>`;
+
+  document.getElementById('line').innerHTML = lineChart({
+    w: 820, h: 300, id: 'g3', stroke: '#06D6A0', fill: '#06D6A0',
+    grid: 'rgba(205,216,219,0.12)', text: '#9DB9C2', dot: '#FFFFFF',
+  });
+
+  const fmax = FUNNEL[0].value;
+  document.getElementById('steps').innerHTML = FUNNEL.map((f, i) => {
+    const st = stage(f.key);
+    const fg = f.key === 'won' || f.key === 'negotiation' ? '#fff' : '#073B4C';
+    const bg = f.key === 'negotiation' ? st.ink : st.color;
+    const carry = i ? `<p class="carry">${Math.round((f.value / FUNNEL[i - 1].value) * 100)}% of value carried on</p>` : '';
+    return `${carry}<div class="step" style="grid-template-columns:1fr 92px">
+      <div><div class="bar" style="width:${Math.max(34, (f.value / fmax) * 100)}%;background:${bg};color:${fg}">${st.name}</div></div>
+      <div class="v">${moneyShort(f.value)}<small>${f.deals} deals</small></div></div>`;
+  }).join('');
+
+  document.getElementById('bars').innerHTML = wonLostBars({ w: 420, h: 200 });
+
+  const smax = Math.max(...OPEN.map((k) => stageTotals(k).value));
+  document.getElementById('bystage').innerHTML = OPEN.map((k) => {
+    const st = stage(k), t = stageTotals(k);
+    return `<div class="step" style="grid-template-columns:1fr 120px">
+      <div style="display:flex;align-items:center;gap:10px"><span style="width:84px;font-size:13px;font-weight:500">${st.name}</span>
+        <div style="flex:1;height:10px;border-radius:5px;background:${st.tint}"><div style="width:${(t.value / smax) * 100}%;height:100%;border-radius:5px;background:${st.color}"></div></div></div>
+      <div class="v">${moneyShort(t.value)}<small>${moneyShort(t.expected)} expected</small></div></div>`;
+  }).join('');
+
+  document.getElementById('recent').innerHTML = RECENT.map((r) => `
+    <li><span class="ricon ${r.type}">${icon(r.type, 14)}</span>
+      <div><p class="t">${r.text}</p><p class="muted">${r.who}, ${r.org}</p><p class="muted">${r.when}</p></div></li>`).join('');
+</script>
+</body>
+</html>

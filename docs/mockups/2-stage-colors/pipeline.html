@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Accountable mockup 2, Stage colors: Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stage.css">
+<script src="../shared/data.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="sidebar" id="sidebar" data-current="pipeline"></nav>
+  <main>
+    <header class="page-head">
+      <div>
+        <h1>Pipeline</h1>
+        <p class="sub">Drag a card to change its stage or its place</p>
+      </div>
+      <div class="board-tools">
+        <div class="summary panel" id="summary"></div>
+        <label class="search" id="search"></label>
+        <button class="btn primary" id="add"></button>
+      </div>
+    </header>
+    <div class="board" id="board"></div>
+  </main>
+</div>
+<script src="stage.js"></script>
+<script>
+  document.getElementById('add').innerHTML = icon('plus', 16) + 'Add deal';
+  document.getElementById('search').innerHTML = icon('search', 16) + 'Search deals';
+  document.getElementById('summary').innerHTML = `
+    <div><p class="label">Open value</p><p class="mid num">${money(openValue)}</p></div>
+    <div><p class="label">Expected revenue</p><p class="mid num">${money(openExpected)}</p></div>`;
+
+  // Shown mid-drag: "Scheduling upgrade" lifted out of Proposal, over Negotiation.
+  const dragged = 'Scheduling upgrade';
+  const limit = { won: 5, lost: 4 };
+
+  function card(key, [name, org, value, close], extra = '') {
+    const st = stage(key), late = isLate(key, close), closed = key === 'won' || key === 'lost';
+    const probStyle = key === 'won' ? 'background:#073B4C;color:#fff' : `background:${st.tint};color:${st.ink}`;
+    return `<article class="card ${late ? 'late' : ''} ${extra}">
+      <div class="val"><span>${money(value)}</span><span class="prob" style="${probStyle}">${st.prob}%</span></div>
+      <p class="name">${name}</p>
+      <p class="org">${org}</p>
+      <div class="close"><span>${closed ? 'Closed' : 'Close'} ${shortDate(close)}</span>${late ? '<span class="late-badge">Late</span>' : ''}</div>
+    </article>`;
+  }
+
+  document.getElementById('board').innerHTML = STAGES.map((st) => {
+    const t = stageTotals(st.key), closed = st.key === 'won' || st.key === 'lost';
+    const rows = DEALS[st.key], shown = closed ? rows.slice(0, limit[st.key]) : rows;
+    let parts = shown.filter((r) => r[0] !== dragged).map((r) => card(st.key, r));
+    if (st.key === 'negotiation') {
+      parts.splice(2, 0, card('proposal', DEALS.proposal.find((r) => r[0] === dragged), 'lifted'));
+      parts.splice(3, 0, '<div class="drop">Drop to move here</div>');
+    }
+    const bg = st.key === 'negotiation' ? st.ink : st.color;
+    const cls = st.key === 'won' || st.key === 'negotiation' ? 'won' : '';
+    const sub = closed ? 'Last 90 days' : `<span class="num">${moneyShort(t.expected)}</span> expected`;
+    const foot = closed
+      ? `<p class="col-foot">${rows.length > shown.length ? (rows.length - shown.length) + ' more below. ' : ''}Closed before 10 Sep: see <a href="#">Deals</a></p>`
+      : `<button class="add-in">${icon('plus', 15)}Add deal</button>`;
+    return `<section class="col">
+      <div class="col-head ${cls}" style="background:${bg}">
+        <div class="t"><span>${st.name}</span><span class="num">${t.count}</span></div>
+        <div class="v">${moneyShort(t.value)}</div>
+        <div class="e">${sub}</div>
+      </div>
+      ${closed ? '' : foot}
+      ${parts.join('')}
+      ${closed ? foot : ''}
+    </section>`;
+  }).join('');
+</script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<title>Accountable mockup 3, Today first: Pipeline</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="today.css">
+<script src="../shared/data.js"></script>
+</head>
+<body>
+<div class="app">
+  <nav class="rail" id="rail" data-current="pipeline"></nav>
+  <main>
+    <header class="page-head">
+      <div>
+        <p class="muted">Pipeline</p>
+        <h1>25 open deals</h1>
+      </div>
+      <div class="actions">
+        <label class="search" id="search"></label>
+        <button class="btn primary" id="add"></button>
+      </div>
+    </header>
+
+    <section class="board-bar">
+      <div><p class="label">Open value</p><p class="value num"></p></div>
+      <div><p class="label">Expected revenue</p><p class="value num" id="exp"></p></div>
+      <div class="stackwrap">
+        <div class="stack" style="height:10px" id="stack"></div>
+        <div class="legend" id="legend"></div>
+      </div>
+    </section>
+
+    <div class="board" id="board"></div>
+  </main>
+</div>
+<div class="toast" role="status">
+  <span><b>Quality module</b> moved to Won. Tomás Reyes is still a qualified contact.</span>
+  <button class="btn primary">Make Tomás Reyes a customer</button>
+  <span class="x">Close</span>
+</div>
+<script src="today.js"></script>
+<script>
+  document.getElementById('add').innerHTML = icon('plus', 16) + 'Add deal';
+  document.getElementById('search').innerHTML = icon('search', 16) + 'Search deals';
+  document.querySelector('.board-bar .value').textContent = money(openValue);
+  document.getElementById('exp').textContent = money(openExpected);
+  document.getElementById('stack').innerHTML = openStack();
+  document.getElementById('legend').innerHTML = OPEN.map((k) =>
+    `<span><i style="background:${stage(k).color}"></i>${stage(k).name} <span class="num">${moneyShort(stageTotals(k).value)}</span></span>`).join('');
+
+  const limit = { won: 7, lost: 4 };
+  function card(key, [name, org, value, close], extra = '') {
+    const late = isLate(key, close), closed = key === 'won' || key === 'lost';
+    return `<article class="card ${late ? 'late' : ''} ${extra}">
+      <div class="l1"><span class="name">${name}</span><span class="val">${moneyShort(value)}</span></div>
+      <div class="l2"><span>${org}</span><span class="when">${late ? '<span class="late-dot"></span>Late ' : ''}${shortDate(close)}</span></div>
+    </article>`;
+  }
+
+  document.getElementById('board').innerHTML = STAGES.map((st) => {
+    const t = stageTotals(st.key), closed = st.key === 'won' || st.key === 'lost';
+    const rows = DEALS[st.key], shown = closed ? rows.slice(0, limit[st.key]) : rows;
+    // The keyboard-focused card (R10.9) shows how a picked-up card looks.
+    const cards = shown.map((r) => card(st.key, r, r[0] === 'Platform licence' ? 'focus' : '')).join('');
+    const chipBg = st.key === 'won' ? 'background:#073B4C;color:#fff' : `background:${st.tint};color:${st.ink}`;
+    const fig = closed
+      ? `<span class="muted">Last 90 days</span><span class="num">${moneyShort(t.value)}</span>`
+      : `<span class="num">${moneyShort(t.value)}</span><span class="muted"><span class="num">${moneyShort(t.expected)}</span> expected</span>`;
+    const foot = closed
+      ? `<p class="col-foot">${rows.length > shown.length ? (rows.length - shown.length) + ' more below. ' : ''}Older ones are in <a href="#">Deals</a></p>`
+      : `<button class="add-in">${icon('plus', 14)}Add deal</button>`;
+    return `<section class="col ${closed ? 'closed' : ''}">
+      <div class="col-head">
+        <div class="col-title"><span class="chip" style="${chipBg}"><i style="background:${st.key === 'won' ? '#06D6A0' : st.color}"></i>${st.name}</span><span class="num muted">${t.count}</span></div>
+        <div class="fig">${fig}</div>
+      </div>
+      <div class="cards">${cards}</div>
+      ${foot}
+    </section>`;
+  }).join('');
+</script>
+</body>
+</html>
