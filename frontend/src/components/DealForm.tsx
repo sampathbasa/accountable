@@ -110,12 +110,6 @@ function DealFormBody({ onOpenChange, deal, organizationId, stage, onSaved }: Pr
       let saved: DealSaved;
       if (deal) {
         saved = await edit.mutateAsync({ id: deal.id, ...body });
-        // A stage change resets the probability to the stage's usual one. If the user then
-        // set their own, keep it.
-        if (body.stage !== deal.stage && saved.probability !== body.probability) {
-          const again = await edit.mutateAsync({ id: deal.id, probability: body.probability });
-          saved = { ...again, offer_customer: saved.offer_customer };
-        }
       } else {
         saved = await add.mutateAsync(body);
       }

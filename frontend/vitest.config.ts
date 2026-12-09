@@ -9,5 +9,8 @@ export default defineConfig({
     setupFiles: ['./src/test/setup.ts'],
     include: ['src/**/*.test.{ts,tsx}'],
     css: { modules: { classNameStrategy: 'non-scoped' } },
+    // The 5 s default fails form tests on a busy machine before the form has rendered.
+    testTimeout: 30_000,
+    hookTimeout: 30_000,
   },
 });

@@ -109,12 +109,21 @@ def test_stage_change_by_patch(client, engine, make):
     b = make.deal(org["id"])
     c = make.deal(org["id"])  # new column: c, b, a
     target = make.deal(org["id"], stage="qualified")
-    r = client.patch(f"/api/deals/{b['id']}", json={"stage": "qualified", "probability": 90})
+    r = client.patch(f"/api/deals/{b['id']}", json={"stage": "qualified"})
     assert r.status_code == 200
-    assert r.json()["probability"] == 25  # the usual one replaces the sent value
+    assert r.json()["probability"] == 25  # the usual one, none was sent
     assert changes(engine, b["id"]) == [(None, "new"), ("new", "qualified")]
     assert column(engine, "qualified") == [(b["id"], 0), (target["id"], 1)]
     assert column(engine, "new") == [(c["id"], 0), (a["id"], 1)]
+
+
+def test_probability_sent_with_a_stage_change_is_kept(client, make):
+    org = make.org()
+    deal = make.deal(org["id"])
+    r = client.patch(f"/api/deals/{deal['id']}", json={"stage": "qualified", "probability": 90})
+    assert r.json()["stage"] == "qualified" and r.json()["probability"] == 90
+    r = client.patch(f"/api/deals/{deal['id']}", json={"stage": "proposal"})
+    assert r.json()["probability"] == 50
 
 
 def test_hand_set_probability_survives_edit_without_stage_change(client, make):

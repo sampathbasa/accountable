@@ -34,7 +34,7 @@ Then:
 - **Phase 8, dashboard: done.** Screenshots at 1440×900 and 1280×800 are saved by `e2e/screenshots.spec.ts` in `test-results/screenshots/`.
 - **Phase 9, sign-off: to do.** A person uses the app in Chrome through every section and action, checks each screen against the plan and the mockups, and notes here what was checked.
 
-Tests: 134 backend, 108 frontend unit, and 26 end-to-end.
+Tests: 136 backend, 115 frontend unit, and 26 end-to-end.
 
 Library versions: every library in plan 2.5.1 installed at the major the plan names, with no fallbacks: React 19.3, React Router 8.5, TanStack Query 5.108, TanStack Table 9.3, Recharts 3.11, dnd-kit core 6.3 and sortable 10.0, radix-ui 1.8, React Hook Form 7.93, Zod 4.6, date-fns 4.4, Vite 8.4, Vitest 5.1, TypeScript 7.0, Playwright 1.65. Backend: FastAPI 0.166, SQLAlchemy 2.1, Pydantic 2.14.
 
@@ -48,3 +48,16 @@ Library versions: every library in plan 2.5.1 installed at the major the plan na
 - `e2e/performance.spec.ts` runs against a production build on port 5175, which the Playwright config builds and serves. React's development mode made the large-dataset screens take 450 to 1,000 ms; the production build shows them in 180 to 400 ms.
 - Tests that cause an error on purpose (a refused move, or a deleted record's page) list the expected console message with `test.use({ expectedConsole })`, since Chrome logs every 4xx response. `ALLOWED_CONSOLE` in `e2e/fixtures.ts` is still empty.
 - Starlette suggests `httpx2` for its test client. The plan names `httpx`, which still works, so the warning is filtered in `pyproject.toml`.
+
+## Review findings (branch review against main, docs/REVIEW.md)
+
+Found by the review. Item 1 is left for later at the user's request; items 2 to 4 are fixed.
+
+1. Important: ackend/tests/test_performance.py failed on a large dataset (/api/contacts 765 ms in the full run, /api/dashboard 247 ms alone; limit 200 ms, R1.5).
+2. A stage change in PATCH /deals/{id} overwrote a probability or close date sent in the same request (R3.1, R3.3). The form worked around it with a second PATCH, which could fail and leave the usual probability. Fixed: a probability sent with a stage change is kept, and the form sends one PATCH.
+3. websiteHref used a website such as javascript://... as the link target unchanged. Fixed: only http and https are kept, other schemes link to `#` (`frontend/src/lib/links.test.ts`).
+4. create_app loaded the sample data only when the database file didn't exist, so an empty file started with no data (R2.5). Fixed: the sample data loads when the file has no tables. Backend tests now create the tables first to start empty.
+5. Nits: none reported (style was skipped).
+6. Found while re-testing: on a busy machine, a DealForm unit test passed the 5 s Vitest limit before the form rendered. Fixed: `frontend/vitest.config.ts` sets `testTimeout` and `hookTimeout` to 30 s. Playwright already allows 120 s per test.
+
+After the fixes: 136 backend tests passed, including the original performance test, and 115 frontend unit tests passed. The end-to-end run passed 25 of 26 in 12.6 minutes. The one failure is `e2e/performance.spec.ts`: the Deals screen took 535 ms against a 500 ms limit, which is the deferred latency item 1.

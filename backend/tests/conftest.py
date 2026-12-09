@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import insert
 
-from backend.app.db import activities, contacts, deals, organizations, stage_changes
+from backend.app.db import activities, contacts, create_tables, deals, make_engine, organizations, stage_changes
 from backend.app.main import create_app
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,7 +33,10 @@ def fixed_today(monkeypatch):
 @pytest.fixture
 def db_path(tmp_path) -> Path:
     path = tmp_path / "test.db"
-    path.touch()  # an existing file isn't seeded, so tests start empty
+    # A database that already has its tables isn't seeded, so tests start empty.
+    engine = make_engine(path)
+    create_tables(engine)
+    engine.dispose()
     return path
 
 

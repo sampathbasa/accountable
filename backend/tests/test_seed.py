@@ -7,7 +7,7 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from backend.app import seed
-from backend.app.db import activities, contacts, deals, make_engine, organizations, stage_changes
+from backend.app.db import activities, contacts, create_tables, deals, make_engine, organizations, stage_changes
 from backend.app.main import create_app
 from backend.app.rules import is_late, is_overdue, is_upcoming, last_12_months
 
@@ -169,9 +169,19 @@ def test_new_file_is_seeded_on_start(tmp_path):
     app.state.engine.dispose()
 
 
-def test_existing_file_is_left_alone(tmp_path):
+def test_empty_file_is_seeded_on_start(tmp_path):
     path = tmp_path / "empty.db"
     path.touch()
+    app = create_app(path)
+    assert len(TestClient(app).get("/api/deals").json()) == 80
+    app.state.engine.dispose()
+
+
+def test_database_with_tables_is_left_alone(tmp_path):
+    path = tmp_path / "existing.db"
+    engine = make_engine(path)
+    create_tables(engine)
+    engine.dispose()
     app = create_app(path)
     assert TestClient(app).get("/api/deals").json() == []
     app.state.engine.dispose()

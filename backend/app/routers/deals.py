@@ -25,9 +25,12 @@ def _write_stage_change(conn: Connection, deal_id: int, from_stage: str | None, 
     )
 
 
-def _stage_change_values(new_stage: str) -> dict:
-    """Rules 1 and 2 of a stage change: usual probability, and today as close date when closed."""
-    values = {"stage": new_stage, "probability": rules.usual_probability(new_stage)}
+def _stage_change_values(new_stage: str, probability: int | None = None) -> dict:
+    """Rules 1 and 2 of a stage change: the usual probability unless one was sent with the
+    change, and today as close date when closed."""
+    if probability is None:
+        probability = rules.usual_probability(new_stage)
+    values = {"stage": new_stage, "probability": probability}
     if new_stage in rules.CLOSED_STAGES:
         values["close_date"] = clock.today().isoformat()
     return values
@@ -93,7 +96,7 @@ def edit_deal(deal_id: int, body: DealUpdate, conn: Connection = Depends(get_con
     new_stage = changes.pop("stage", old_stage)
     stage_changed = new_stage != old_stage
     if stage_changed:
-        changes.update(_stage_change_values(new_stage))
+        changes.update(_stage_change_values(new_stage, changes.get("probability")))
     if changes:
         conn.execute(update(deals).where(deals.c.id == deal_id).values(**changes, updated_at=clock.now_str()))
     if stage_changed:
