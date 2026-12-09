@@ -1,0 +1,70 @@
+.viewport {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 380px;
+  max-width: calc(100vw - 48px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  z-index: 60;
+  outline: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px 14px 18px;
+  background: var(--midnight);
+  color: #fff;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-lift);
+}
+
+.error {
+  background: #fff;
+  color: var(--midnight);
+  box-shadow: var(--shadow-lift), inset 0 0 0 2px var(--raspberry);
+}
+
+.message {
+  flex: 1;
+  min-width: 0;
+}
+
+.action {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--sea-green);
+  color: var(--midnight);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.close {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.close:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.error .close:hover {
+  background: var(--hover);
+}

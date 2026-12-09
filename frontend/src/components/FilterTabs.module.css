@@ -1,0 +1,35 @@
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.tab:hover {
+  background: var(--hover);
+}
+
+.active,
+.active:hover {
+  background: var(--midnight);
+  color: #fff;
+}
+
+.count {
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+  opacity: 0.8;
+}

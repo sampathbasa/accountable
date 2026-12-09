@@ -1,0 +1,44 @@
+.types {
+  display: flex;
+  gap: 8px;
+}
+
+.type {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(7, 59, 76, 0.18);
+  border-radius: var(--radius-pill);
+  background: #fff;
+  cursor: pointer;
+}
+
+.type[data-state='on'] {
+  background: var(--midnight);
+  border-color: var(--midnight);
+  color: #fff;
+}
+
+.fixed {
+  color: var(--text-secondary);
+}
+
+.fixed strong {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.done {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.done input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--midnight);
+}

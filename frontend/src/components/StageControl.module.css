@@ -1,0 +1,23 @@
+.control {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.stage {
+  height: 34px;
+  border: 0;
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.stage[aria-pressed='true'] {
+  cursor: default;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--midnight);
+}
+
+.stage:disabled {
+  opacity: 0.6;
+}

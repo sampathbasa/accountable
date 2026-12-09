@@ -1,0 +1,168 @@
+.totals {
+  display: flex;
+  gap: 40px;
+  padding: 14px 24px;
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.total {
+  font-family: var(--font-mono);
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(150px, 1fr)) repeat(2, minmax(128px, 0.85fr));
+  gap: 12px;
+  align-items: start;
+  overflow-x: auto;
+  padding-bottom: 8px;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.columnHead {
+  padding: 12px 14px;
+  border-radius: var(--radius-card);
+}
+
+.columnTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.columnTitle h2 {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.columnCount {
+  font-family: var(--font-mono);
+  font-size: var(--size-label);
+}
+
+.columnValue {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 500;
+}
+
+.columnSub {
+  font-size: var(--size-label);
+  opacity: 0.8;
+}
+
+.addCard {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radius-card);
+  background: rgba(255, 255, 255, 0.7);
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.addCard:hover {
+  background: #fff;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 80px;
+  border-radius: var(--radius-card);
+}
+
+.cardsOver {
+  outline: 2px dashed rgba(7, 59, 76, 0.25);
+  outline-offset: -2px;
+}
+
+.card {
+  padding: 14px;
+  background: #fff;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-panel);
+  cursor: grab;
+  touch-action: manipulation;
+}
+
+.card:hover {
+  box-shadow: 0 3px 10px rgba(7, 59, 76, 0.12);
+}
+
+.overlay {
+  transform: rotate(2deg);
+  box-shadow: var(--shadow-lift);
+  cursor: grabbing;
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  min-height: 96px;
+  border: 2px dashed rgba(7, 59, 76, 0.25);
+  border-radius: var(--radius-card);
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cardValue {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.cardName {
+  margin-top: 8px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.cardOrg {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.cardFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 10px;
+  font-size: var(--size-label);
+  color: var(--text-secondary);
+}
+
+.columnNote {
+  padding: 0 4px;
+  font-size: var(--size-label);
+  color: var(--text-secondary);
+}
+
+.columnNote a {
+  font-weight: 600;
+}

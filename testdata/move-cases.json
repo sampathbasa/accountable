@@ -1,0 +1,265 @@
+[
+  {
+    "name": "proposal to negotiation, middle",
+    "today": "2026-12-09",
+    "before": {
+      "shown": {
+        "proposal": [{ "id": 1, "value_cents": 100000, "probability": 50, "close_date": "2027-01-10" }],
+        "negotiation": [
+          { "id": 2, "value_cents": 200000, "probability": 75, "close_date": "2027-02-01" },
+          { "id": 3, "value_cents": 300000, "probability": 75, "close_date": "2027-02-02" }
+        ]
+      },
+      "hidden": { "won": [], "lost": [] }
+    },
+    "move": { "deal_id": 1, "stage": "negotiation", "index": 1 },
+    "after": { "shown": { "proposal": [], "negotiation": [2, 1, 3] }, "hidden": { "won": [], "lost": [] } },
+    "deal_after": { "probability": 75, "close_date": "2027-01-10" },
+    "totals_after": {
+      "open_value_cents": 600000, "open_expected_cents": 450000, "open_count": 3,
+      "columns": {
+        "new": [0, 0, 0, 0], "qualified": [0, 0, 0, 0], "proposal": [0, 0, 0, 0],
+        "negotiation": [3, 600000, 450000, 0], "won": [0, 0, 0, 0], "lost": [0, 0, 0, 0]
+      }
+    }
+  },
+  {
+    "name": "proposal to negotiation, top",
+    "today": "2026-12-09",
+    "before": {
+      "shown": {
+        "proposal": [{ "id": 1, "value_cents": 100000, "probability": 50, "close_date": "2027-01-10" }],
+        "negotiation": [
+          { "id": 2, "value_cents": 200000, "probability": 75, "close_date": "2027-02-01" },
+          { "id": 3, "value_cents": 300000, "probability": 75, "close_date": "2027-02-02" }
+        ]
+      },
+      "hidden": { "won": [], "lost": [] }
+    },
+    "move": { "deal_id": 1, "stage": "negotiation", "index": 0 },
+    "after": { "shown": { "proposal": [], "negotiation": [1, 2, 3] }, "hidden": { "won": [], "lost": [] } },
+    "deal_after": { "probability": 75, "close_date": "2027-01-10" },
+    "totals_after": {
+      "open_value_cents": 600000, "open_expected_cents": 450000, "open_count": 3,
+      "columns": {
+        "new": [0, 0, 0, 0], "qualified": [0, 0, 0, 0], "proposal": [0, 0, 0, 0],
+        "negotiation": [3, 600000, 450000, 0], "won": [0, 0, 0, 0], "lost": [0, 0, 0, 0]
+      }
+    }
+  },
+  {
+    "name": "proposal to negotiation, end",
+    "today": "2026-12-09",
+    "before": {
+      "shown": {
+        "proposal": [
+          { "id": 1, "value_cents": 100000, "probability": 40, "close_date": "2027-01-10" },
+          { "id": 4, "value_cents": 50000, "probability": 50, "close_date": "2027-01-11" }
+        ],
+        "negotiation": [
+          { "id": 2, "value_cents": 200000, "probability": 75, "close_date": "2027-02-01" },
+          { "id": 3, "value_cents": 300000, "probability": 75, "close_date": "2027-02-02" }
+        ]
+      },
+      "hidden": { "won": [], "lost": [] }
+    },
+    "move": { "deal_id": 1, "stage": "negotiation", "index": 2 },
+    "after": { "shown": { "proposal": [4], "negotiation": [2, 3, 1] }, "hidden": { "won": [], "lost": [] } },
+    "deal_after": { "probability": 75, "close_date": "2027-01-10" },
+    "totals_after": {
+      "open_value_cents": 650000, "open_expected_cents": 475000, "open_count": 4,
+      "columns": {
+        "new": [0, 0, 0, 0], "qualified": [0, 0, 0, 0], "proposal": [1, 50000, 25000, 0],
+        "negotiation": [3, 600000, 450000, 0], "won": [0, 0, 0, 0], "lost": [0, 0, 0, 0]
+      }
+    }
+  },
+  {
+    "name": "up within a column keeps a hand-set probability",
+    "today": "2026-12-09",
+    "before": {
+      "shown": {
+        "negotiation": [
+          { "id": 2, "value_cents": 200000, "probability": 75, "close_date": "2027-02-01" },
+          { "id": 3, "value_cents": 300000, "probability": 75, "close_date": "2027-02-02" },
+          { "id": 4, "value_cents": 400000, "probability": 60, "close_date": "2027-03-01" }
+        ]
+      },
+      "hidden": { "won": [], "lost": [] }
+    },
+    "move": { "deal_id": 4, "stage": "negotiation", "index": 0 },
+    "after": { "shown": { "negotiation": [4, 2, 3] }, "hidden": { "won": [], "lost": [] } },
+    "deal_after": { "probability": 60, "close_date": "2027-03-01" },
+    "totals_after": {
+      "open_value_cents": 900000, "open_expected_cents": 615000, "open_count": 3,
+      "columns": {
+        "new": [0, 0, 0, 0], "qualified": [0, 0, 0, 0], "proposal": [0, 0, 0, 0],
+        "negotiation": [3, 900000, 615000, 0], "won": [0, 0, 0, 0], "lost": [0, 0, 0, 0]
+      }
+    }
+  },
+  {
+    "name": "down within a column",
+    "today": "2026-12-09",
+    "before": {
+      "shown": {
+        "negotiation": [
+          { "id": 2, "value_cents": 200000, "probability": 75, "close_date": "2027-02-01" },
+          { "id": 3, "value_cents": 300000, "probability": 75, "close_date": "2027-02-02" },
+          { "id": 4, "value_cents": 400000, "probability": 60, "close_date": "2027-03-01" }
+        ]
+      },
+      "hidden": { "won": [], "lost": [] }
+    },
+    "move": { "deal_id": 2, "stage": "negotiation", "index": 2 },
+    "after": { "shown": { "negotiation": [3, 4, 2] }, "hidden": { "won": [], "lost": [] } },
+    "deal_after": { "probability": 75, "close_date": "2027-02-01" },
+    "totals_after": {
+      "open_value_cents": 900000, "open_expected_cents": 615000, "open_count": 3,
+      "columns": {
+        "new": [0, 0, 0, 0], "qualified": [0, 0, 0, 0], "proposal": [0, 0, 0, 0],
+        "negotiation": [3, 900000, 615000, 0], "won": [0, 0, 0, 0], "lost": [0, 0, 0, 0]
+      }
+    }
+  },
+  {
+    "name": "into an empty column",
+    "today": "2026-12-09",
+    "before": {
+      "shown": { "new": [{ "id": 5, "value_cents": 50000, "probability": 10, "close_date": "2027-01-05" }] },
+      "hidden": { "won": [], "lost": [] }
+    },
+    "move": { "deal_id": 5, "stage": "qualified", "index": 0 },
+    "after": { "shown": { "new": [], "qualified": [5] }, "hidden": { "won": [], "lost": [] } },
+    "deal_after": { "probability": 25, "close_date": "2027-01-05" },
+    "totals_after": {
+      "open_value_cents": 50000, "open_expected_cents": 12500, "open_count": 1,
+      "columns": {
+        "new": [0, 0, 0, 0], "qualified": [1, 50000, 12500, 0], "proposal": [0, 0, 0, 0],
+        "negotiation": [0, 0, 0, 0], "won": [0, 0, 0, 0], "lost": [0, 0, 0, 0]
+      }
+    }
+  },
+  {
+    "name": "into won with older won deals hidden",
+    "today": "2026-12-09",
+    "before": {
+      "shown": {
+        "proposal": [{ "id": 1, "value_cents": 100000, "probability": 50, "close_date": "2027-01-10" }],
+        "won": [{ "id": 10, "value_cents": 500000, "probability": 100, "close_date": "2026-11-20" }]
+      },
+      "hidden": {
+        "won": [
+          { "id": 11, "value_cents": 300000, "probability": 100, "close_date": "2026-08-01" },
+          { "id": 12, "value_cents": 200000, "probability": 100, "close_date": null }
+        ],
+        "lost": []
+      }
+    },
+    "move": { "deal_id": 1, "stage": "won", "index": 1 },
+    "after": { "shown": { "proposal": [], "won": [10, 1] }, "hidden": { "won": [11, 12], "lost": [] } },
+    "deal_after": { "probability": 100, "close_date": "2026-12-09" },
+    "totals_after": {
+      "open_value_cents": 0, "open_expected_cents": 0, "open_count": 0,
+      "columns": {
+        "new": [0, 0, 0, 0], "qualified": [0, 0, 0, 0], "proposal": [0, 0, 0, 0],
+        "negotiation": [0, 0, 0, 0], "won": [2, 600000, 600000, 2], "lost": [0, 0, 0, 0]
+      }
+    }
+  },
+  {
+    "name": "from won back to proposal keeps the close date",
+    "today": "2026-12-09",
+    "before": {
+      "shown": {
+        "proposal": [{ "id": 1, "value_cents": 100000, "probability": 50, "close_date": "2027-01-10" }],
+        "won": [{ "id": 10, "value_cents": 500000, "probability": 100, "close_date": "2026-11-20" }]
+      },
+      "hidden": { "won": [], "lost": [] }
+    },
+    "move": { "deal_id": 10, "stage": "proposal", "index": 0 },
+    "after": { "shown": { "proposal": [10, 1], "won": [] }, "hidden": { "won": [], "lost": [] } },
+    "deal_after": { "probability": 50, "close_date": "2026-11-20" },
+    "totals_after": {
+      "open_value_cents": 600000, "open_expected_cents": 300000, "open_count": 2,
+      "columns": {
+        "new": [0, 0, 0, 0], "qualified": [0, 0, 0, 0], "proposal": [2, 600000, 300000, 0],
+        "negotiation": [0, 0, 0, 0], "won": [0, 0, 0, 0], "lost": [0, 0, 0, 0]
+      }
+    }
+  },
+  {
+    "name": "index past the end goes last",
+    "today": "2026-12-09",
+    "before": {
+      "shown": {
+        "proposal": [{ "id": 1, "value_cents": 100000, "probability": 50, "close_date": "2027-01-10" }],
+        "negotiation": [
+          { "id": 2, "value_cents": 200000, "probability": 75, "close_date": "2027-02-01" },
+          { "id": 3, "value_cents": 300000, "probability": 75, "close_date": "2027-02-02" }
+        ]
+      },
+      "hidden": { "won": [], "lost": [] }
+    },
+    "move": { "deal_id": 1, "stage": "negotiation", "index": 99 },
+    "after": { "shown": { "proposal": [], "negotiation": [2, 3, 1] }, "hidden": { "won": [], "lost": [] } },
+    "deal_after": { "probability": 75, "close_date": "2027-01-10" },
+    "totals_after": {
+      "open_value_cents": 600000, "open_expected_cents": 450000, "open_count": 3,
+      "columns": {
+        "new": [0, 0, 0, 0], "qualified": [0, 0, 0, 0], "proposal": [0, 0, 0, 0],
+        "negotiation": [3, 600000, 450000, 0], "won": [0, 0, 0, 0], "lost": [0, 0, 0, 0]
+      }
+    }
+  },
+  {
+    "name": "into lost at the top with an older lost deal hidden",
+    "today": "2026-12-09",
+    "before": {
+      "shown": {
+        "negotiation": [{ "id": 2, "value_cents": 200000, "probability": 75, "close_date": "2027-02-01" }],
+        "lost": [{ "id": 20, "value_cents": 80000, "probability": 0, "close_date": "2026-12-01" }]
+      },
+      "hidden": {
+        "won": [],
+        "lost": [{ "id": 21, "value_cents": 90000, "probability": 0, "close_date": "2026-06-01" }]
+      }
+    },
+    "move": { "deal_id": 2, "stage": "lost", "index": 0 },
+    "after": { "shown": { "negotiation": [], "lost": [2, 20] }, "hidden": { "won": [], "lost": [21] } },
+    "deal_after": { "probability": 0, "close_date": "2026-12-09" },
+    "totals_after": {
+      "open_value_cents": 0, "open_expected_cents": 0, "open_count": 0,
+      "columns": {
+        "new": [0, 0, 0, 0], "qualified": [0, 0, 0, 0], "proposal": [0, 0, 0, 0],
+        "negotiation": [0, 0, 0, 0], "won": [0, 0, 0, 0], "lost": [2, 280000, 0, 1]
+      }
+    }
+  },
+  {
+    "name": "within won, shown cards stay ahead of hidden ones",
+    "today": "2026-12-09",
+    "before": {
+      "shown": {
+        "won": [
+          { "id": 10, "value_cents": 500000, "probability": 100, "close_date": "2026-11-20" },
+          { "id": 13, "value_cents": 100000, "probability": 100, "close_date": "2026-10-01" }
+        ]
+      },
+      "hidden": {
+        "won": [{ "id": 11, "value_cents": 300000, "probability": 100, "close_date": "2026-08-01" }],
+        "lost": []
+      }
+    },
+    "move": { "deal_id": 13, "stage": "won", "index": 0 },
+    "after": { "shown": { "won": [13, 10] }, "hidden": { "won": [11], "lost": [] } },
+    "deal_after": { "probability": 100, "close_date": "2026-10-01" },
+    "totals_after": {
+      "open_value_cents": 0, "open_expected_cents": 0, "open_count": 0,
+      "columns": {
+        "new": [0, 0, 0, 0], "qualified": [0, 0, 0, 0], "proposal": [0, 0, 0, 0],
+        "negotiation": [0, 0, 0, 0], "won": [2, 600000, 600000, 1], "lost": [0, 0, 0, 0]
+      }
+    }
+  }
+]

@@ -1,0 +1,46 @@
+/* Colors, surfaces and type from plan 2.5.2 and the brand skill. */
+:root {
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --midnight: #073b4c;
+  --text: #073b4c;
+  --text-secondary: rgba(7, 59, 76, 0.65);
+  --gridline: rgba(7, 59, 76, 0.08);
+  --hover: #f0f4f5;
+
+  --sea-green: #06d6a0;
+  --sea-green-text: #037e5e;
+  --marigold: #ffc145;
+  --marigold-text: #8c6a25;
+  --coral: #f78c6b;
+  --coral-text: #a35c46;
+  --cerulean: #118ab2;
+  --cerulean-text: #0e789a;
+  --raspberry: #ef476f;
+  --raspberry-text: #c63a5c;
+  --lost-grey: #9db0b6;
+
+  --link: #0e789a;
+  --focus: #0e789a;
+  --danger: #c63a5c;
+  --late-text: #c63a5c;
+  --late-bg: rgba(239, 71, 111, 0.12);
+
+  --radius-panel: 18px;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+  --shadow-panel: 0 1px 3px rgba(7, 59, 76, 0.08);
+  --shadow-lift: 0 12px 28px rgba(7, 59, 76, 0.18);
+
+  --size-title: 28px;
+  --size-section: 18px;
+  --size-body: 14px;
+  --size-label: 12px;
+
+  --gap: 24px;
+  --sidebar-width: 224px;
+}

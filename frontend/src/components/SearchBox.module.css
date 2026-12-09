@@ -1,0 +1,26 @@
+.box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 260px;
+  height: 40px;
+  padding: 0 14px;
+  background: #fff;
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-panel);
+  color: var(--text-secondary);
+}
+
+.box:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+.box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+}

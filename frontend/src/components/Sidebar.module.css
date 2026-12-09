@@ -1,0 +1,65 @@
+.sidebar {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  width: var(--sidebar-width);
+  height: calc(100vh - 32px);
+  flex: none;
+  margin: 16px 0 16px 16px;
+  padding: 24px 14px;
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 10px;
+}
+
+.name {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.tagline {
+  margin: 6px 0 32px;
+  padding: 0 10px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: 10px;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.link:hover {
+  background: var(--hover);
+  text-decoration: none;
+}
+
+.active,
+.active:hover {
+  background: var(--sea-green);
+  color: var(--midnight);
+}

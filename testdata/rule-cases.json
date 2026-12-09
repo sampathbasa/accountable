@@ -1,0 +1,34 @@
+{
+  "today": "2026-12-09",
+  "late": [
+    { "stage": "proposal", "close_date": "2026-12-08", "expected": true },
+    { "stage": "proposal", "close_date": "2026-12-09", "expected": false },
+    { "stage": "new", "close_date": "2025-01-01", "expected": true },
+    { "stage": "negotiation", "close_date": "2027-01-01", "expected": false },
+    { "stage": "won", "close_date": "2026-11-01", "expected": false },
+    { "stage": "lost", "close_date": "2026-11-01", "expected": false },
+    { "stage": "new", "close_date": null, "expected": false }
+  ],
+  "overdue": [
+    { "follow_up_date": "2026-12-08", "done": false, "expected": true },
+    { "follow_up_date": "2026-12-09", "done": false, "expected": false },
+    { "follow_up_date": "2026-12-08", "done": true, "expected": false },
+    { "follow_up_date": null, "done": false, "expected": false }
+  ],
+  "upcoming": [
+    { "follow_up_date": "2026-12-09", "done": false, "expected": true },
+    { "follow_up_date": "2026-12-16", "done": false, "expected": true },
+    { "follow_up_date": "2026-12-17", "done": false, "expected": false },
+    { "follow_up_date": "2026-12-08", "done": false, "expected": false },
+    { "follow_up_date": "2026-12-10", "done": true, "expected": false },
+    { "follow_up_date": null, "done": false, "expected": false }
+  ],
+  "expected_cents": [
+    { "value_cents": 1999, "probability": 25, "expected": 500 },
+    { "value_cents": 1998, "probability": 25, "expected": 500 },
+    { "value_cents": 1997, "probability": 25, "expected": 499 },
+    { "value_cents": 1250000, "probability": 75, "expected": 937500 },
+    { "value_cents": 100, "probability": 0, "expected": 0 },
+    { "value_cents": 33333, "probability": 100, "expected": 33333 }
+  ]
+}

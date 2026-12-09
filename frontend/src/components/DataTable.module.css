@@ -1,0 +1,93 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.toolbar label {
+  box-shadow: none;
+  background: var(--page);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table th {
+  height: 40px;
+  padding: 0 8px;
+  text-align: left;
+  font-size: var(--size-label);
+  font-weight: 600;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--gridline);
+  white-space: nowrap;
+}
+
+.table td {
+  height: 48px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--gridline);
+  white-space: nowrap;
+}
+
+.table td.number,
+.table th.number {
+  text-align: right;
+  font-family: var(--font-mono);
+}
+
+.table th.number .sort {
+  flex-direction: row-reverse;
+  font-family: var(--font-sans);
+}
+
+.row {
+  cursor: pointer;
+}
+
+.row:hover td {
+  background: var(--hover);
+}
+
+.row:hover td:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.row:hover td:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.sort {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.name {
+  color: var(--text);
+  font-weight: 600;
+}
+
+.menuCell {
+  width: 48px;
+  text-align: right;
+}

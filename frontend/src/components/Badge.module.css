@@ -1,0 +1,18 @@
+.badge {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: var(--radius-pill);
+  font-size: var(--size-label);
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  height: 20px;
+  padding: 0 7px;
+}

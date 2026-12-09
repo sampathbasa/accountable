@@ -1,0 +1,28 @@
+[project]
+name = "accountable"
+version = "0.1.0"
+description = "Accountable, a sales CRM for one salesperson"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi",
+    "uvicorn[standard]",
+    "sqlalchemy>=2",
+    "pydantic>=2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "httpx",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["backend/tests"]
+filterwarnings = [
+    # Starlette suggests httpx2 for its TestClient; httpx is what the plan names and still works.
+    "ignore:Using `httpx` with `starlette.testclient` is deprecated",
+]

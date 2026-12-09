@@ -1,0 +1,23 @@
+import { expect, test } from './fixtures';
+
+// For the eye check against docs/mockups/2-stage-colors. Saved in test-results/screenshots/.
+for (const size of [
+  { width: 1440, height: 900 },
+  { width: 1280, height: 800 },
+]) {
+  test(`dashboard and pipeline at ${size.width}×${size.height}`, async ({ page }) => {
+    await page.setViewportSize(size);
+
+    await page.goto('/');
+    await expect(page.getByTestId('funnel-chart').locator('.recharts-funnel-trapezoid')).toHaveCount(5);
+    await page.screenshot({ path: `test-results/screenshots/dashboard-${size.width}.png`, fullPage: true });
+    const page1 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(page1, 'the dashboard scrolls sideways').toBeLessThanOrEqual(0);
+
+    await page.goto('/pipeline');
+    await expect(page.getByRole('region', { name: 'New column' }).locator('[data-deal-id]').first()).toBeVisible();
+    await page.screenshot({ path: `test-results/screenshots/pipeline-${size.width}.png`, fullPage: true });
+    const page2 = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    expect(page2, 'the pipeline page scrolls sideways (only the board may)').toBeLessThanOrEqual(0);
+  });
+}
