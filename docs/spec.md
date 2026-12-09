@@ -4,7 +4,7 @@ This spec turns `docs/intent.md` into requirements and a design that `docs/plan.
 
 ## Concerns
 
-These were raised when the spec was drafted and decided on 2026-12-09. Each recommendation was accepted except concern 10, where the user chose to have the app offer the change. The rest of the spec follows these decisions.
+These were raised when the spec was drafted and decided on 2026-12-09. Each recommendation was accepted except concern 10, where the user chose to have the app offer the change. Concern 13 was raised later, while writing the plan, and the user chose the recommendation. The rest of the spec follows these decisions.
 
 1. **Node.js on this computer is too old.** `node --version` shows 22.20. `docs/TECH_STACK.md` asks for 24 or later.
    - **Decision:** install the current Node.js LTS before the build starts.
@@ -43,6 +43,10 @@ These were raised when the spec was drafted and decided on 2026-12-09. Each reco
 
 12. **Six stages, five brand colors.** The brand gives five colors for things side by side, and Raspberry means alert.
     - **Decision:** New is Sea Green, Qualified is Marigold, Proposal is Coral and Negotiation is Cerulean. Won is Midnight and Lost is a grey taken from Sea Mist. Raspberry is kept for late deals and overdue follow-ups.
+
+13. **Deleting an organization can reach another organization's deal.** An activity keeps the contact it was logged with (concern 8), so one can link this organization's contact to another organization's deal. Raised while writing `docs/plan.md`.
+    - **Decision:** the activity stays on the other organization's deal, with no contact. That deal's history stays complete, and it matches the rule for deleting a contact. The delete dialog says how many activities stay (R4.1).
+    - **Turned down:** deleting every activity linked to the organization's contacts, which removes history from a deal that's being kept.
 
 ---
 
@@ -142,7 +146,7 @@ Usual probability by stage: New 10%, Qualified 25%, Proposal 50%, Negotiation 75
 
 Every delete opens a dialog first. It names the record, says what else will be deleted, with counts, and has Cancel and Delete buttons. If the delete is blocked, the dialog says why, lists the blocking deals as links, and has only a Close button. The backend checks the same rules, so a blocked delete can't happen through the API either.
 
-- **R4.1 Organization.** Deletes its contacts, its deals, and every activity and stage change linked to any of them. Blocked while one of its contacts is the main contact on a deal of another organization. The dialog names those contacts and deals.
+- **R4.1 Organization.** Deletes its contacts, its deals, their stage changes, and the activities linked only to them. An activity also linked to another organization's deal stays on that deal, with no contact; one also linked to a contact outside the organization stays on that contact, with no deal (concern 13). Blocked while one of its contacts is the main contact on a deal of another organization. The dialog names those contacts and deals.
 - **R4.2 Contact.** Blocked while the contact is the main contact on any deal. The dialog names those deals. Otherwise deletes the activities linked only to that contact. An activity also linked to a deal stays, with no contact.
 - **R4.3 Deal.** Deletes its stage changes and the activities linked only to that deal. An activity also linked to a contact stays, with no deal.
 - **R4.4 Activity.** Deletes only the activity.

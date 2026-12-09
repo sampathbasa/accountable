@@ -302,7 +302,7 @@ DeleteCheck       { blocked: false, deletes: { contacts, deals, activities, stag
 
 Each delete runs in the request's single transaction. `delete-check` and `DELETE` call the same function, so the dialog's counts are what happens. "Outside the organization" means a contact or deal that doesn't belong to it, including a contact with no organization. For a contact, only `deletes.activities` and `keeps.activities` can be non-zero; for a deal, `deletes.activities`, `deletes.stage_changes` and `keeps.activities`.
 
-- **Organization.** Blocked when any of its contacts is main contact on a deal whose organization is a different one; `blocking` lists each such deal with the contact. Otherwise, in this order: for each activity linked to one of its deals and to a contact outside the organization, set `deal_id` null and keep it; for each activity linked to one of its contacts and to a deal outside the organization, set `contact_id` null and keep it; delete every other activity linked to its contacts or deals; delete its deals' stage changes; delete its deals; delete its contacts; delete the organization; renumber every stage that lost a deal. `keeps.activities` counts the activities kept. (The second keep case is the open decision in 3.1.)
+- **Organization.** Blocked when any of its contacts is main contact on a deal whose organization is a different one; `blocking` lists each such deal with the contact. Otherwise, in this order: for each activity linked to one of its deals and to a contact outside the organization, set `deal_id` null and keep it; for each activity linked to one of its contacts and to a deal outside the organization, set `contact_id` null and keep it; delete every other activity linked to its contacts or deals; delete its deals' stage changes; delete its deals; delete its contacts; delete the organization; renumber every stage that lost a deal. `keeps.activities` counts the activities kept. (The second keep case was decided on the user's choice: such an activity stays on the other deal.)
 - **Contact.** Blocked when the contact is main contact on any deal; `blocking` lists those deals. Otherwise: activities linked to the contact and a deal get `contact_id` null and stay; activities linked only to the contact are deleted; then the contact.
 - **Deal.** Never blocked. Activities linked to the deal and a contact get `deal_id` null and stay; activities linked only to the deal are deleted; its stage changes are deleted; then the deal; then the rest of its column is renumbered.
 - **Activity.** Deletes only the activity. Stage changes can't be deleted through the API.
@@ -689,7 +689,7 @@ Done when the dashboard e2e test passes and a screenshot at 1440×900 has the sa
 | Other local apps | Ports 5173, 8000 (dev), 5174 and 8001 (tests) may be in use | `strictPort` and uvicorn both fail with the port in the message; ports are set in one place each |
 | The repo | `.gitignore` gains `data/`. Root `package.json`, `pyproject.toml` and `.venv/` appear at the root next to the course folders | Nothing in `course/` or `community_contributions/` is touched. `README.md` is left alone |
 | Later work | No migrations tool, so a schema change later means a reseed (data loss) unless a migration is written by hand | Accepted for the MVP; the Supabase move will need migrations anyway |
-| Data in another organization | Deleting an organization could remove history on another organization's deal | **Open decision.** Default: an activity that links one of its contacts to another organization's deal stays on that deal with no contact. The spec's R4.1 reads as deleting it. Confirm with the user before phase 2 step 6; only `deletes.py` and its tests change either way |
+| Data in another organization | Deleting an organization could remove history on another organization's deal | **Decided by the user:** an activity that links one of its contacts to another organization's deal stays on that deal with no contact (spec concern 13). `test_delete.py` checks it |
 
 ### 3.2 The riskiest step
 
@@ -798,7 +798,7 @@ Today is fixed at Wednesday 9 December 2026 unless a test says otherwise.
 - Organization: check counts match what the delete removes; delete removes contacts, deals, their activities and stage changes
 - Organization blocked by a contact who is main contact on another organization's deal: 409 with the deal and contact; nothing deleted
 - Organization delete keeps an activity linked to one of its deals and an outside contact, with no deal
-- Organization delete keeps an activity linked to one of its contacts and an outside deal, with no contact (default in 3.1)
+- Organization delete keeps an activity linked to one of its contacts and an outside deal, with no contact (spec concern 13)
 - Contact blocked while main contact on any deal: 409 lists the deals
 - Contact delete removes contact-only activities and keeps deal-linked ones with no contact
 - Deal delete removes stage changes and deal-only activities, keeps contact-linked ones with no deal, renumbers the column
