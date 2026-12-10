@@ -31,7 +31,7 @@ Then:
 - **Phase 5, frontend foundation: done.** Tokens, layout, `lib/`, API client and hooks, and the shared components.
 - **Phase 6, pipeline board: done.** Drag and drop with the mouse and the keyboard, instant totals, one-at-a-time moves with reload on refusal, and the customer offer.
 - **Phase 7, tables, record pages and timelines: done.**
-- **Phase 8, dashboard: done.** Screenshots at 1440Ãƒâ€”900 and 1280Ãƒâ€”800 are saved by `e2e/screenshots.spec.ts` in `test-results/screenshots/`.
+- **Phase 8, dashboard: done.** Screenshots at 1440ÃƒÆ’Ã¢â‚¬â€900 and 1280ÃƒÆ’Ã¢â‚¬â€800 are saved by `e2e/screenshots.spec.ts` in `test-results/screenshots/`.
 - **Phase 9, sign-off: to do.** A person uses the app in Chrome through every section and action, checks each screen against the plan and the mockups, and notes here what was checked.
 
 Tests: 136 backend, 115 frontend unit, and 26 end-to-end.
@@ -85,3 +85,7 @@ After the fixes: 136 backend tests passed, including the original performance te
 - `.github/workflows/ci.yml` has one job, `check`, on every push to any branch, with no secrets. It checks out every branch's full history, downloads gitleaks 8.30.1 (checked against its published checksum) and scans the history before installing anything else. Then it sets up Node 26 and uv (`astral-sh/setup-uv@v10.4.2`, the latest release, since it has no major version tags; it installs the latest uv), runs `npm ci` and `npm run check`. The end-to-end tests use the Google Chrome already on the runner.
 - On CI, Playwright also writes an HTML report. When the run fails, `playwright-report/` and `test-results/` (with traces of failed tests) are uploaded as the `playwright-report` artifact.
 - Not yet run on GitHub. Expect `e2e/performance.spec.ts` to fail there until the latency item is fixed, since it already misses its limit by a few milliseconds locally.
+
+## Harness discipline
+
+- `docs/IMPROVE.md` says how to improve the harness at Deploy, after the review fixes and before the merge. `AGENTS.md` points to it.
