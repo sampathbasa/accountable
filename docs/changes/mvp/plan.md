@@ -27,7 +27,7 @@ Only docs exist today. Everything below is new unless it says otherwise.
 | `testdata/move-cases.json` | Shared cases for moving a deal on the board: columns before, the move, columns and totals after |
 | `.gitignore` | **Changed.** Add `data/` |
 | `docs/STATUS.md` | **Changed** after each phase. Ends with the setup and run instructions in 2.1 |
-| `docs/plan.md` | This file |
+| `docs/changes/mvp/plan.md` | This file |
 | `README.md` | Not changed. It's the course's own guide |
 
 ### Backend, `backend/`

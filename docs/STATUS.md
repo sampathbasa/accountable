@@ -1,4 +1,4 @@
-The MVP is built from `docs/plan.md`. Phases 0 to 8 are done and their tests pass; phase 9's sign-off by a person is still to do.
+The MVP is built from `docs/changes/mvp/plan.md`. Phases 0 to 8 are done and their tests pass; phase 9's sign-off by a person is still to do.
 
 ## How to run it
 
@@ -16,10 +16,10 @@ Then:
 
 ## Design (done)
 
-- `docs/intent.md` has been clarified through an interview. Deleting an organization is blocked while one of its contacts is the main contact on another organization's deal.
-- `docs/spec.md` has the requirements and design for the MVP, following the brand skill. When a deal is won, the app offers to make its main contact a customer.
+- `docs/changes/mvp/intent.md` has been clarified through an interview. Deleting an organization is blocked while one of its contacts is the main contact on another organization's deal.
+- `docs/spec.md` describes the whole product as it stands today, following the brand skill. When a deal is won, the app offers to make its main contact a customer.
 - `docs/mockups/` has three design directions. The user chose direction 2, "Stage colors".
-- `docs/plan.md` has the build plan. Deleting an organization keeps an activity that links one of its contacts to another organization's deal on that deal, with no contact (spec concern 13).
+- `docs/changes/mvp/plan.md` has the build plan. Deleting an organization keeps an activity that links one of its contacts to another organization's deal on that deal, with no contact (spec concern 13).
 
 ## Build progress
 
@@ -61,3 +61,9 @@ Found by the review. Item 1 is left for later at the user's request; items 2 to 
 6. Found while re-testing: on a busy machine, a DealForm unit test passed the 5 s Vitest limit before the form rendered. Fixed: `frontend/vitest.config.ts` sets `testTimeout` and `hookTimeout` to 30 s. Playwright already allows 120 s per test.
 
 After the fixes: 136 backend tests passed, including the original performance test, and 115 frontend unit tests passed. The end-to-end run passed 25 of 26 in 12.6 minutes. The one failure is `e2e/performance.spec.ts`: the Deals screen took 535 ms against a 500 ms limit, which is the deferred latency item 1.
+
+## Docs layout
+
+- The docs were reorganized for future changes. `docs/spec.md` describes the whole product as it stands today, with the problem statement from the MVP intent, and no longer defers to an intent. Each change has a folder `docs/changes/<branch name>/` with its `intent.md` and `plan.md`. The MVP's are in `docs/changes/mvp/`.
+- `docs/spec.md` now also describes what was built beyond the original spec: the health and industries endpoints, `offer_customer` in deal replies, the board's exact Won and Lost window and hidden counts, the keyboard's left and right arrows, a probability kept when saved with a stage change, seeding an empty database file, website links limited to http and https, and where the tests run.
+- Code comments that cite "plan 2.x" now refer to `docs/changes/mvp/plan.md`. The code wasn't changed.
