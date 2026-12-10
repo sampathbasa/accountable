@@ -1,4 +1,5 @@
 import { act, screen, waitFor } from '@testing-library/react';
+import { useEffect } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { PIPELINE_KEY, usePipeline } from '../../api/pipeline';
@@ -10,8 +11,22 @@ import { useMoveDeal } from './useMoveDeal';
 
 function board(): Pipeline {
   const cards = {
-    new: [deal(1, 'Alpha', { stage: 'new', value_cents: 100000, probability: 10, expected_cents: 10000 })],
-    qualified: [deal(2, 'Beta', { stage: 'qualified', value_cents: 200000, probability: 25, expected_cents: 50000 })],
+    new: [
+      deal(1, 'Alpha', {
+        stage: 'new',
+        value_cents: 100000,
+        probability: 10,
+        expected_cents: 10000,
+      }),
+    ],
+    qualified: [
+      deal(2, 'Beta', {
+        stage: 'qualified',
+        value_cents: 200000,
+        probability: 25,
+        expected_cents: 50000,
+      }),
+    ],
   } as Record<string, ReturnType<typeof deal>[]>;
   return withTotals(
     STAGES.map((stage) => {
@@ -40,23 +55,39 @@ function controlledFetch() {
       const path = String(input);
       calls.push(`${init?.method ?? 'GET'} ${path}`);
       if (path.endsWith('/move')) {
-        return new Promise<Response>((resolve) => moves.push({ resolve, path, body: JSON.parse(String(init!.body)) }));
+        return new Promise<Response>((resolve) =>
+          moves.push({ resolve, path, body: JSON.parse(String(init!.body)) }),
+        );
       }
-      return Promise.resolve(new Response(JSON.stringify(board()), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+      return Promise.resolve(
+        new Response(JSON.stringify(board()), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
     }),
   );
   return { moves, calls };
 }
 
 const ok = (id: number) =>
-  new Response(JSON.stringify({ ...deal(id, 'x'), offer_customer: null }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+  new Response(JSON.stringify({ ...deal(id, 'x'), offer_customer: null }), {
+    status: 200,
+    headers: { 'Content-Type': 'application/json' },
+  });
 const refused = () =>
-  new Response(JSON.stringify({ errors: { stage: 'Choose a stage' } }), { status: 422, headers: { 'Content-Type': 'application/json' } });
+  new Response(JSON.stringify({ errors: { stage: 'Choose a stage' } }), {
+    status: 422,
+    headers: { 'Content-Type': 'application/json' },
+  });
 
 let move: ReturnType<typeof useMoveDeal>;
 function Harness() {
   usePipeline(); // the board observes the query, so an invalidation refetches it
-  move = useMoveDeal();
+  const moveDeal = useMoveDeal();
+  useEffect(() => {
+    move = moveDeal;
+  });
   return null;
 }
 

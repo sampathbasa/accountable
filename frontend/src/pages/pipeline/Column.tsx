@@ -27,14 +27,29 @@ interface Props {
   onAdd: (stage: Stage) => void;
 }
 
-export function Column({ stage, cards, count, valueCents, expectedCents, hiddenCount, today, onAdd }: Props) {
+export function Column({
+  stage,
+  cards,
+  count,
+  valueCents,
+  expectedCents,
+  hiddenCount,
+  today,
+  onAdd,
+}: Props) {
   const { setNodeRef, isOver } = useDroppable({ id: columnId(stage), data: { stage } });
   const colors = STAGE_COLORS[stage];
   const open = isOpenStage(stage);
 
   return (
-    <section className={`${styles.column} ${open ? '' : styles.closedColumn}`} aria-label={`${STAGE_LABELS[stage]} column`}>
-      <header className={styles.columnHead} style={{ background: colors.solid, color: colors.solidText }}>
+    <section
+      className={`${styles.column} ${open ? '' : styles.closedColumn}`}
+      aria-label={`${STAGE_LABELS[stage]} column`}
+    >
+      <header
+        className={styles.columnHead}
+        style={{ background: colors.solid, color: colors.solidText }}
+      >
         <div className={styles.columnTitle}>
           <h2>{STAGE_LABELS[stage]}</h2>
           <span className={styles.columnCount} aria-label={`${count} deals`}>
@@ -42,7 +57,9 @@ export function Column({ stage, cards, count, valueCents, expectedCents, hiddenC
           </span>
         </div>
         <p className={styles.columnValue}>{formatMoneyShort(valueCents)}</p>
-        <p className={styles.columnSub}>{open ? `${formatMoneyShort(expectedCents)} expected` : 'Last 90 days'}</p>
+        <p className={styles.columnSub}>
+          {open ? `${formatMoneyShort(expectedCents)} expected` : 'Last 90 days'}
+        </p>
       </header>
 
       {open && (
@@ -52,8 +69,15 @@ export function Column({ stage, cards, count, valueCents, expectedCents, hiddenC
         </button>
       )}
 
-      <SortableContext id={columnId(stage)} items={cards.map((c) => cardId(c.id))} strategy={verticalListSortingStrategy}>
-        <div ref={setNodeRef} className={`${styles.cards} ${isOver && cards.length === 0 ? styles.cardsOver : ''}`}>
+      <SortableContext
+        id={columnId(stage)}
+        items={cards.map((c) => cardId(c.id))}
+        strategy={verticalListSortingStrategy}
+      >
+        <div
+          ref={setNodeRef}
+          className={`${styles.cards} ${isOver && cards.length === 0 ? styles.cardsOver : ''}`}
+        >
           {cards.map((deal) => (
             <DealCard key={deal.id} deal={deal} />
           ))}
@@ -64,11 +88,13 @@ export function Column({ stage, cards, count, valueCents, expectedCents, hiddenC
         <p className={styles.columnNote}>
           {hiddenCount > 0 ? (
             <>
-              {hiddenCount} more {hiddenCount === 1 ? 'is' : 'are'} in <Link to={`/deals?stage=${stage}`}>Deals</Link>
+              {hiddenCount} more {hiddenCount === 1 ? 'is' : 'are'} in{' '}
+              <Link to={`/deals?stage=${stage}`}>Deals</Link>
             </>
           ) : (
             <>
-              Closed before {formatDayMonth(boardCutoff(today))}: see <Link to={`/deals?stage=${stage}`}>Deals</Link>
+              Closed before {formatDayMonth(boardCutoff(today))}: see{' '}
+              <Link to={`/deals?stage=${stage}`}>Deals</Link>
             </>
           )}
         </p>

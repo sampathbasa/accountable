@@ -31,7 +31,7 @@ Then:
 - **Phase 5, frontend foundation: done.** Tokens, layout, `lib/`, API client and hooks, and the shared components.
 - **Phase 6, pipeline board: done.** Drag and drop with the mouse and the keyboard, instant totals, one-at-a-time moves with reload on refusal, and the customer offer.
 - **Phase 7, tables, record pages and timelines: done.**
-- **Phase 8, dashboard: done.** Screenshots at 1440×900 and 1280×800 are saved by `e2e/screenshots.spec.ts` in `test-results/screenshots/`.
+- **Phase 8, dashboard: done.** Screenshots at 1440Ã—900 and 1280Ã—800 are saved by `e2e/screenshots.spec.ts` in `test-results/screenshots/`.
 - **Phase 9, sign-off: to do.** A person uses the app in Chrome through every section and action, checks each screen against the plan and the mockups, and notes here what was checked.
 
 Tests: 136 backend, 115 frontend unit, and 26 end-to-end.
@@ -68,3 +68,14 @@ After the fixes: 136 backend tests passed, including the original performance te
 - `docs/spec.md` now also describes what was built beyond the original spec: the health and industries endpoints, `offer_customer` in deal replies, the board's exact Won and Lost window and hidden counts, the keyboard's left and right arrows, a probability kept when saved with a stage change, seeding an empty database file, website links limited to http and https, and where the tests run.
 - Code comments that cite "plan 2.x" now refer to `docs/changes/mvp/plan.md`. The code wasn't changed.
 - `AGENTS.md` points to `docs/STANDARDS.md`, the coding standards, and `docs/REVIEW.md` has a pass that checks each change against them.
+
+## Checks (harness branch)
+
+- `npm run check` runs every check and fails if any fails, then lists PASS or FAIL for each: gitleaks, Prettier, ESLint and tsc for the frontend, ruff format, ruff check and ty for the backend, the unit tests with coverage, and the end-to-end tests. `npm run check:quick` leaves out the end-to-end tests. `npm run format` fixes the formatting. The runner is `scripts/check.mjs`.
+- ESLint uses the recommended rules of @eslint/js, typescript-eslint, React Hooks and jsx-a11y, plus `complexity` at 15. Ruff uses its default rules plus C901 at 15, with 120-character lines.
+- ESLint stays on 9.39: eslint-plugin-jsx-a11y doesn't declare ESLint 10 support yet. TypeScript 7 has no JavaScript API, which typescript-eslint needs, so `typescript` is an alias of `@typescript/typescript6` and `tsc` comes from `@typescript/native` (TypeScript 7), the setup the TypeScript team recommends.
+- gitleaks scans every commit on every branch, then a copy of the files not yet committed. Git-ignored files, such as `.env`, are never scanned. It needs gitleaks on the PATH (`winget install Gitleaks.Gitleaks`).
+- Coverage: at least 80% for the frontend unit tests (statements, branches, functions and lines) and for the backend. On 2026-12-10 the frontend had 97.65% of lines and 90.74% of branches, and the backend 97%. The backend's speed tests (`-m performance`) run on their own, without coverage, which made `/api/dashboard` take 294 ms against its 200 ms limit.
+- Fixes for what the checks found: the seed's `build` split into one function per kind of record (the same data comes out), the forms' default values moved into their own functions, state adjusted during render instead of in effects in `DataTable` and `Timeline`, `useWatch` instead of `watch`, the row menu without `autoFocus` (Radix moves focus itself, tested in `RowMenu.test.tsx`), routes take `Conn = Annotated[Connection, Depends(get_conn)]`, and typed seed rows. The update models' deliberate `None` defaults keep their ignore comments, now in ty's form.
+- Tests: 136 backend, 318 frontend unit (45 files), and 26 end-to-end.
+- Last full `npm run check`: every step passed except `e2e/performance.spec.ts`, where Contacts took 518 ms against 500 ms. That is the latency item left for later (review finding 1).

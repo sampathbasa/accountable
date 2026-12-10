@@ -40,7 +40,10 @@ describe('DataTable and the URL', () => {
     setup('/things?q=bol&sort=name&dir=desc');
     expect(screen.getByRole('searchbox')).toHaveValue('bol');
     expect(screen.getAllByRole('row')).toHaveLength(2);
-    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'descending');
+    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute(
+      'aria-sort',
+      'descending',
+    );
   });
 
   it('writes search and sort to the URL with replace', async () => {
@@ -63,7 +66,10 @@ describe('DataTable and the URL', () => {
     });
     renderWithProviders(<Contacts />, { route: '/contacts?status=customer', path: '/contacts' });
     const tabs = await screen.findByRole('group', { name: 'Status' });
-    expect(within(tabs).getByRole('button', { name: /Customer/ })).toHaveAttribute('aria-pressed', 'true');
+    expect(within(tabs).getByRole('button', { name: /Customer/ })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(within(tabs).getByRole('button', { name: /All/ })).toHaveTextContent('3');
     expect(screen.getAllByRole('row')).toHaveLength(3);
     await userEvent.click(within(tabs).getByRole('button', { name: /Lead/ }));

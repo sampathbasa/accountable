@@ -45,7 +45,11 @@ export function RowMenu({ label, onEdit, onDelete }: Props) {
 
   return (
     <DropdownMenu.Root modal={false} open={open} onOpenChange={setOpen}>
-      <DropdownMenu.Trigger className={styles.trigger} aria-label={`Actions for ${label}`} data-row-menu autoFocus>
+      <DropdownMenu.Trigger
+        className={styles.trigger}
+        aria-label={`Actions for ${label}`}
+        data-row-menu
+      >
         <MoreHorizontal size={18} />
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>

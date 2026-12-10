@@ -2,7 +2,12 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { useAddOrganization, useEditOrganization, useIndustries, type OrganizationInput } from '../api/organizations';
+import {
+  useAddOrganization,
+  useEditOrganization,
+  useIndustries,
+  type OrganizationInput,
+} from '../api/organizations';
 import type { Organization } from '../api/types';
 import { Dialog } from './Dialog';
 import { Field, formClass, inputClass } from './Field';
@@ -73,7 +78,9 @@ function OrganizationFormBody({ onOpenChange, organization, onSaved }: Props) {
       notes: textOrNull(values.notes),
     };
     try {
-      const saved = organization ? await edit.mutateAsync({ id: organization.id, ...body }) : await add.mutateAsync(body);
+      const saved = organization
+        ? await edit.mutateAsync({ id: organization.id, ...body })
+        : await add.mutateAsync(body);
       toast({ message: organization ? 'Organization saved' : 'Organization added' });
       onOpenChange(false);
       onSaved?.(saved);
@@ -88,13 +95,31 @@ function OrganizationFormBody({ onOpenChange, organization, onSaved }: Props) {
   return (
     <form className={formClass} onSubmit={handleSubmit(onSubmit)} noValidate>
       <Field label="Name" htmlFor="org-name" required error={errors.name?.message}>
-        <input id="org-name" className={inputClass} aria-invalid={!!errors.name} aria-describedby={describedBy('name')} {...register('name')} />
+        <input
+          id="org-name"
+          className={inputClass}
+          aria-invalid={!!errors.name}
+          aria-describedby={describedBy('name')}
+          {...register('name')}
+        />
       </Field>
       <Field label="Website" htmlFor="org-website" error={errors.website?.message}>
-        <input id="org-website" className={inputClass} placeholder="company.com" aria-invalid={!!errors.website} {...register('website')} />
+        <input
+          id="org-website"
+          className={inputClass}
+          placeholder="company.com"
+          aria-invalid={!!errors.website}
+          {...register('website')}
+        />
       </Field>
       <Field label="Industry" htmlFor="org-industry" error={errors.industry?.message}>
-        <input id="org-industry" className={inputClass} list="industry-options" aria-invalid={!!errors.industry} {...register('industry')} />
+        <input
+          id="org-industry"
+          className={inputClass}
+          list="industry-options"
+          aria-invalid={!!errors.industry}
+          {...register('industry')}
+        />
         <datalist id="industry-options">
           {(industries.data ?? []).map((name) => (
             <option key={name} value={name} />
@@ -102,7 +127,12 @@ function OrganizationFormBody({ onOpenChange, organization, onSaved }: Props) {
         </datalist>
       </Field>
       <Field label="Notes" htmlFor="org-notes" error={errors.notes?.message}>
-        <textarea id="org-notes" className={inputClass} aria-invalid={!!errors.notes} {...register('notes')} />
+        <textarea
+          id="org-notes"
+          className={inputClass}
+          aria-invalid={!!errors.notes}
+          {...register('notes')}
+        />
       </Field>
       <FormActions onCancel={() => onOpenChange(false)} saving={isSubmitting} />
     </form>

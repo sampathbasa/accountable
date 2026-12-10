@@ -26,9 +26,20 @@ export function SalesFunnel({ funnel }: { funnel: Dashboard['funnel'] }) {
       </div>
       <div className={styles.funnel}>
         <div className={styles.chart} data-testid="funnel-chart">
-          <ResponsiveContainer width="100%" height="100%" initialDimension={{ width: 260, height: 260 }}>
+          <ResponsiveContainer
+            width="100%"
+            height="100%"
+            initialDimension={{ width: 260, height: 260 }}
+          >
             <FunnelChart margin={{ top: 0, right: 0, bottom: 0, left: 0 }}>
-              <Funnel dataKey="value" data={data} isAnimationActive={false} lastShapeType="rectangle" stroke="#fff" strokeWidth={2}>
+              <Funnel
+                dataKey="value"
+                data={data}
+                isAnimationActive={false}
+                lastShapeType="rectangle"
+                stroke="#fff"
+                strokeWidth={2}
+              >
                 <LabelList
                   position="center"
                   dataKey="name"
@@ -47,7 +58,12 @@ export function SalesFunnel({ funnel }: { funnel: Dashboard['funnel'] }) {
                         y={y + height / 2}
                         textAnchor="middle"
                         dominantBaseline="central"
-                        style={{ fontFamily: 'Instrument Sans', fontSize: 14, fontWeight: 600, fill: data[index].text }}
+                        style={{
+                          fontFamily: 'Instrument Sans',
+                          fontSize: 14,
+                          fontWeight: 600,
+                          fill: data[index].text,
+                        }}
                       >
                         {value}
                       </text>
@@ -67,7 +83,9 @@ export function SalesFunnel({ funnel }: { funnel: Dashboard['funnel'] }) {
                   {f.count} {f.count === 1 ? 'deal' : 'deals'}
                 </span>
               </div>
-              {f.carried_pct !== null && <span className={styles.carried}>{f.carried_pct}% carried on</span>}
+              {f.carried_pct !== null && (
+                <span className={styles.carried}>{f.carried_pct}% carried on</span>
+              )}
             </li>
           ))}
         </ol>

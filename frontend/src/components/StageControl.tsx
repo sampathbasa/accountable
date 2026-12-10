@@ -21,7 +21,10 @@ export function StageControl({ stage, onChange, disabled }: Props) {
             className={styles.stage}
             aria-pressed={current}
             disabled={disabled}
-            style={{ background: current ? c.solid : c.badge, color: current ? c.solidText : c.badgeText }}
+            style={{
+              background: current ? c.solid : c.badge,
+              color: current ? c.solidText : c.badgeText,
+            }}
             onClick={() => !current && onChange(s)}
           >
             {STAGE_LABELS[s]}

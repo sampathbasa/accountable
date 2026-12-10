@@ -49,7 +49,10 @@ export function RecentActivity({ recent }: { recent: Dashboard['recent'] }) {
       ) : (
         <ul className={styles.list}>
           {recent.map((item) => (
-            <li key={item.kind === 'activity' ? `a${item.activity.id}` : `s${item.stage_change.id}`} className={styles.recent}>
+            <li
+              key={item.kind === 'activity' ? `a${item.activity.id}` : `s${item.stage_change.id}`}
+              className={styles.recent}
+            >
               <Icon item={item} />
               <div className={styles.itemBody}>
                 {item.kind === 'activity' ? (
@@ -74,9 +77,13 @@ export function RecentActivity({ recent }: { recent: Dashboard['recent'] }) {
                   </>
                 ) : (
                   <>
-                    <p className={styles.itemText}>{stageChangeText(item.stage_change.from_stage, item.stage_change.to_stage)}</p>
+                    <p className={styles.itemText}>
+                      {stageChangeText(item.stage_change.from_stage, item.stage_change.to_stage)}
+                    </p>
                     <p className={styles.itemMeta}>
-                      <Link to={`/deals/${item.stage_change.deal_id}`}>{item.stage_change.deal_name}</Link>
+                      <Link to={`/deals/${item.stage_change.deal_id}`}>
+                        {item.stage_change.deal_name}
+                      </Link>
                     </p>
                   </>
                 )}

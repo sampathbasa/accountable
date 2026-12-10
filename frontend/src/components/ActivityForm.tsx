@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Mail, Phone, StickyNote } from 'lucide-react';
 import { ToggleGroup } from 'radix-ui';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { useAddActivity, useEditActivity, type ActivityInput } from '../api/activities';
@@ -24,15 +24,32 @@ export const activitySchema = z
     type: z.enum(['note', 'call', 'email'], { error: 'Choose note, call or email' }),
     contact_id: z.string(),
     deal_id: z.string(),
-    description: z.string().trim().min(1, 'Describe what happened').max(5000, 'Describe what happened'),
-    occurred_at: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/, 'Enter when it happened'),
+    description: z
+      .string()
+      .trim()
+      .min(1, 'Describe what happened')
+      .max(5000, 'Describe what happened'),
+    occurred_at: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?$/, 'Enter when it happened'),
     follow_up_date: z.string().refine((v) => v === '' || isISODate(v), DATE_MESSAGE),
     done: z.boolean(),
   })
-  .refine((v) => v.contact_id !== '' || v.deal_id !== '', { message: LINK_MESSAGE, path: ['contact_id'] });
+  .refine((v) => v.contact_id !== '' || v.deal_id !== '', {
+    message: LINK_MESSAGE,
+    path: ['contact_id'],
+  });
 
 type Values = z.input<typeof activitySchema>;
-const FIELDS = ['type', 'contact_id', 'deal_id', 'description', 'occurred_at', 'follow_up_date', 'done'] as const;
+const FIELDS = [
+  'type',
+  'contact_id',
+  'deal_id',
+  'description',
+  'occurred_at',
+  'follow_up_date',
+  'done',
+] as const;
 
 const TYPES: { value: ActivityType; label: string; icon: typeof StickyNote }[] = [
   { value: 'note', label: 'Note', icon: StickyNote },
@@ -62,11 +79,48 @@ export function ActivityForm(props: Props) {
       open={open}
       onOpenChange={onOpenChange}
       title={activity ? 'Edit activity' : 'Log activity'}
-      description={activity ? 'Change what was recorded and save.' : 'Record a note, call or email, and a follow-up if one is due.'}
+      description={
+        activity
+          ? 'Change what was recorded and save.'
+          : 'Record a note, call or email, and a follow-up if one is due.'
+      }
     >
       {open && <ActivityFormBody {...props} />}
     </Dialog>
   );
+}
+
+function editDefaults(activity: Activity): Values {
+  return {
+    type: activity.type,
+    contact_id: String(activity.contact_id ?? ''),
+    deal_id: String(activity.deal_id ?? ''),
+    description: activity.description,
+    occurred_at: activity.occurred_at.slice(0, 16),
+    follow_up_date: activity.follow_up_date ?? '',
+    done: activity.done,
+  };
+}
+
+/** A new activity starts linked to the page it's logged from. */
+function addDefaults(context: ActivityContext): Values {
+  const blank = {
+    type: 'note',
+    description: '',
+    occurred_at: nowLocalDateTime(),
+    follow_up_date: '',
+    done: false,
+  } as const;
+  if (context.from === 'deal') {
+    return {
+      ...blank,
+      contact_id: String(context.deal.main_contact_id ?? ''),
+      deal_id: String(context.deal.id),
+    };
+  }
+  if (context.from === 'contact')
+    return { ...blank, contact_id: String(context.contactId), deal_id: '' };
+  return { ...blank, contact_id: '', deal_id: '' };
 }
 
 function ActivityFormBody({ onOpenChange, context, activity }: Props) {
@@ -76,34 +130,18 @@ function ActivityFormBody({ onOpenChange, context, activity }: Props) {
   const add = useAddActivity();
   const edit = useEditActivity();
 
-  const defaults: Values = {
-    type: activity?.type ?? 'note',
-    contact_id: String(
-      activity
-        ? (activity.contact_id ?? '')
-        : context.from === 'deal'
-          ? (context.deal.main_contact_id ?? '')
-          : context.from === 'contact'
-            ? context.contactId
-            : '',
-    ),
-    deal_id: String(activity ? (activity.deal_id ?? '') : context.from === 'deal' ? context.deal.id : ''),
-    description: activity?.description ?? '',
-    occurred_at: activity ? activity.occurred_at.slice(0, 16) : nowLocalDateTime(),
-    follow_up_date: activity?.follow_up_date ?? '',
-    done: activity?.done ?? false,
-  };
-
   const {
     register,
     handleSubmit,
     setError,
     control,
-    watch,
     formState: { errors, isSubmitting },
-  } = useForm<Values>({ resolver: zodResolver(activitySchema), defaultValues: defaults });
+  } = useForm<Values>({
+    resolver: zodResolver(activitySchema),
+    defaultValues: activity ? editDefaults(activity) : addDefaults(context),
+  });
 
-  const followUp = watch('follow_up_date');
+  const followUp = useWatch({ control, name: 'follow_up_date' });
 
   async function onSubmit(values: Values) {
     const body: ActivityInput = {
@@ -128,8 +166,8 @@ function ActivityFormBody({ onOpenChange, context, activity }: Props) {
 
   if (!contacts.data || !deals.data) return <p className="secondary">Loading the form</p>;
 
-  const people = [...(contacts.data ?? [])].sort((a, b) => a.name.localeCompare(b.name));
-  const allDeals = [...(deals.data ?? [])].sort((a, b) => a.name.localeCompare(b.name));
+  const people = [...contacts.data].sort((a, b) => a.name.localeCompare(b.name));
+  const allDeals = [...deals.data].sort((a, b) => a.name.localeCompare(b.name));
   const dealChoices = context.from === 'contact' ? context.deals : allDeals;
 
   return (
@@ -164,7 +202,12 @@ function ActivityFormBody({ onOpenChange, context, activity }: Props) {
         </p>
       ) : (
         <Field label="Contact" htmlFor="activity-contact" error={errors.contact_id?.message}>
-          <select id="activity-contact" className={inputClass} aria-invalid={!!errors.contact_id} {...register('contact_id')}>
+          <select
+            id="activity-contact"
+            className={inputClass}
+            aria-invalid={!!errors.contact_id}
+            {...register('contact_id')}
+          >
             <option value="">No contact</option>
             {people.map((c) => (
               <option key={c.id} value={c.id}>
@@ -193,16 +236,42 @@ function ActivityFormBody({ onOpenChange, context, activity }: Props) {
         </Field>
       )}
 
-      <Field label="What happened" htmlFor="activity-description" required error={errors.description?.message}>
-        <textarea id="activity-description" className={inputClass} aria-invalid={!!errors.description} {...register('description')} />
+      <Field
+        label="What happened"
+        htmlFor="activity-description"
+        required
+        error={errors.description?.message}
+      >
+        <textarea
+          id="activity-description"
+          className={inputClass}
+          aria-invalid={!!errors.description}
+          {...register('description')}
+        />
       </Field>
 
       <div className={rowClass}>
         <Field label="When" htmlFor="activity-when" required error={errors.occurred_at?.message}>
-          <input id="activity-when" type="datetime-local" className={inputClass} aria-invalid={!!errors.occurred_at} {...register('occurred_at')} />
+          <input
+            id="activity-when"
+            type="datetime-local"
+            className={inputClass}
+            aria-invalid={!!errors.occurred_at}
+            {...register('occurred_at')}
+          />
         </Field>
-        <Field label="Follow up on" htmlFor="activity-follow-up" error={errors.follow_up_date?.message}>
-          <input id="activity-follow-up" type="date" className={inputClass} aria-invalid={!!errors.follow_up_date} {...register('follow_up_date')} />
+        <Field
+          label="Follow up on"
+          htmlFor="activity-follow-up"
+          error={errors.follow_up_date?.message}
+        >
+          <input
+            id="activity-follow-up"
+            type="date"
+            className={inputClass}
+            aria-invalid={!!errors.follow_up_date}
+            {...register('follow_up_date')}
+          />
         </Field>
       </div>
 

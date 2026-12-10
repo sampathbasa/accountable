@@ -9,7 +9,13 @@ export function Details({ items }: { items: { label: string; value: ReactNode }[
       {items.map((item) => (
         <div key={item.label} className={styles.item}>
           <dt>{item.label}</dt>
-          <dd>{item.value === null || item.value === undefined || item.value === '' ? <span className="secondary">Not set</span> : item.value}</dd>
+          <dd>
+            {item.value === null || item.value === undefined || item.value === '' ? (
+              <span className="secondary">Not set</span>
+            ) : (
+              item.value
+            )}
+          </dd>
         </div>
       ))}
     </dl>

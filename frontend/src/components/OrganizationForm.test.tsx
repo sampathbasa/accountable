@@ -32,16 +32,28 @@ describe('OrganizationForm', () => {
   });
 
   it('sends trimmed text with blanks as null', async () => {
-    const { calls, onOpenChange } = setup({ 'POST /api/organizations': { status: 201, body: org(1, 'Acme') } });
+    const { calls, onOpenChange } = setup({
+      'POST /api/organizations': { status: 201, body: org(1, 'Acme') },
+    });
     await userEvent.type(screen.getByLabelText(/Name/), '  Acme  ');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await vi.waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
-    expect(calls.find((c) => c.method === 'POST')!.body).toEqual({ name: 'Acme', website: null, industry: null, notes: null });
+    expect(calls.find((c) => c.method === 'POST')!.body).toEqual({
+      name: 'Acme',
+      website: null,
+      industry: null,
+      notes: null,
+    });
     expect(await screen.findByText('Organization added')).toBeInTheDocument();
   });
 
   it('shows server errors under their fields', async () => {
-    setup({ 'POST /api/organizations': () => ({ status: 422, body: { errors: { website: 'Keep the website to 200 characters' } } }) });
+    setup({
+      'POST /api/organizations': () => ({
+        status: 422,
+        body: { errors: { website: 'Keep the website to 200 characters' } },
+      }),
+    });
     await userEvent.type(screen.getByLabelText(/Name/), 'Acme');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Keep the website to 200 characters')).toBeInTheDocument();

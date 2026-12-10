@@ -61,7 +61,10 @@ describe('DataTable', () => {
   it('sorts by name, ignoring case, by default', () => {
     setup();
     expect(names()).toEqual(['Alpha', 'beta', 'gamma']);
-    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute('aria-sort', 'ascending');
+    expect(screen.getByRole('columnheader', { name: /Name/ })).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    );
   });
 
   it('searches ignoring case, only in the listed columns', async () => {

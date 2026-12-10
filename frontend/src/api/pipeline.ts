@@ -5,4 +5,5 @@ import type { Pipeline } from './types';
 
 export const PIPELINE_KEY = ['pipeline'] as const;
 
-export const usePipeline = () => useQuery({ queryKey: PIPELINE_KEY, queryFn: () => api.get<Pipeline>('/pipeline') });
+export const usePipeline = () =>
+  useQuery({ queryKey: PIPELINE_KEY, queryFn: () => api.get<Pipeline>('/pipeline') });

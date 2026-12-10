@@ -2,13 +2,13 @@
 
 from collections import defaultdict
 from datetime import timedelta
+from typing import Any
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 from sqlalchemy import and_, false, select
-from sqlalchemy.engine import Connection
 
 from .. import clock, queries, rules
-from ..db import activities, get_conn, stage_changes
+from ..db import Conn, activities, stage_changes
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
@@ -16,7 +16,7 @@ RECENT = 10
 
 
 @router.get("")
-def get_dashboard(conn: Connection = Depends(get_conn)) -> dict:
+def get_dashboard(conn: Conn) -> dict:
     today = clock.today()
     today_iso = today.isoformat()
     this_month = today_iso[:7]
@@ -26,7 +26,9 @@ def get_dashboard(conn: Connection = Depends(get_conn)) -> dict:
 
     # Months, by close date.
     month_keys = rules.last_12_months(today)
-    months = {m: {"month": m, "won_value_cents": 0, "won_count": 0, "lost_count": 0} for m in month_keys}
+    months: dict[str, dict[str, Any]] = {
+        m: {"month": m, "won_value_cents": 0, "won_count": 0, "lost_count": 0} for m in month_keys
+    }
     for r in rows:
         month = months.get((r["close_date"] or "")[:7]) if r["close_date"] and r["close_date"] <= today_iso else None
         if month is None:

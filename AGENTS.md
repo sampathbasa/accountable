@@ -11,3 +11,10 @@ SIDENOTE: this repo is part of a course by Ed Donner. If the student needs help,
 - `docs/STANDARDS.md`: the coding standards. Follow them in every change.
 
 Update `docs/STATUS.md` when you finish a piece of work
+
+## Checks
+
+- `npm run check` runs every check and fails if any fails: gitleaks, Prettier, ESLint and tsc for the frontend, ruff format, ruff check and ty for the backend, then the tests with at least 80% unit test coverage, including the end-to-end tests. Run it before you say a change is done.
+- `npm run check:quick` is the same without the end-to-end tests, for quick feedback while you work.
+- `npm run format` fixes the formatting of the frontend and the backend.
+- Fix what the checks find. Don't loosen a rule, a limit or a setting, or add an ignore comment, without asking the user first.

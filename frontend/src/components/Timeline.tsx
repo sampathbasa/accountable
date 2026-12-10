@@ -1,5 +1,5 @@
 import { ArrowRight, Check, Mail, Phone, Plus, StickyNote, X } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router';
 
 import { useDeleteActivity, useEditActivity } from '../api/activities';
@@ -18,7 +18,9 @@ const ICONS = { note: StickyNote, call: Phone, email: Mail };
 
 export function stageChangeText(from: string | null, to: string): string {
   const toLabel = STAGE_LABELS[to as keyof typeof STAGE_LABELS];
-  return from === null ? `Added at ${toLabel}` : `Moved from ${STAGE_LABELS[from as keyof typeof STAGE_LABELS]} to ${toLabel}`;
+  return from === null
+    ? `Added at ${toLabel}`
+    : `Moved from ${STAGE_LABELS[from as keyof typeof STAGE_LABELS]} to ${toLabel}`;
 }
 
 interface Props {
@@ -64,15 +66,29 @@ export function Timeline({ items, context, show }: Props) {
           {items.map((item) =>
             item.kind === 'stage_change' ? (
               <li key={`s${item.stage_change.id}`} className={styles.item} data-kind="stage_change">
-                <span className={`${styles.icon} ${styles[item.stage_change.to_stage] ?? ''}`} aria-hidden="true">
-                  {item.stage_change.to_stage === 'won' ? <Check size={16} /> : item.stage_change.to_stage === 'lost' ? <X size={16} /> : <ArrowRight size={16} />}
+                <span
+                  className={`${styles.icon} ${styles[item.stage_change.to_stage] ?? ''}`}
+                  aria-hidden="true"
+                >
+                  {item.stage_change.to_stage === 'won' ? (
+                    <Check size={16} />
+                  ) : item.stage_change.to_stage === 'lost' ? (
+                    <X size={16} />
+                  ) : (
+                    <ArrowRight size={16} />
+                  )}
                 </span>
                 <div className={styles.body}>
-                  <p className={styles.text}>{stageChangeText(item.stage_change.from_stage, item.stage_change.to_stage)}</p>
+                  <p className={styles.text}>
+                    {stageChangeText(item.stage_change.from_stage, item.stage_change.to_stage)}
+                  </p>
                   <p className={styles.meta}>
                     {show === 'deal' && (
                       <>
-                        <Link to={`/deals/${item.stage_change.deal_id}`}>{item.stage_change.deal_name}</Link>,{' '}
+                        <Link to={`/deals/${item.stage_change.deal_id}`}>
+                          {item.stage_change.deal_name}
+                        </Link>
+                        ,{' '}
                       </>
                     )}
                     {formatWhen(item.at)}
@@ -114,12 +130,19 @@ interface ItemProps {
 function ActivityItem({ activity, show, onEdit, onDelete, onDone }: ItemProps) {
   // Ticks at once; the saved value replaces it when the timeline reloads.
   const [done, setDone] = useState(activity.done);
-  useEffect(() => setDone(activity.done), [activity.done]);
+  const [savedDone, setSavedDone] = useState(activity.done);
+  if (activity.done !== savedDone) {
+    setSavedDone(activity.done);
+    setDone(activity.done);
+  }
   const Icon = ICONS[activity.type];
   const link =
     show === 'deal'
       ? activity.deal_id !== null && { to: `/deals/${activity.deal_id}`, name: activity.deal_name }
-      : activity.contact_id !== null && { to: `/contacts/${activity.contact_id}`, name: activity.contact_name };
+      : activity.contact_id !== null && {
+          to: `/contacts/${activity.contact_id}`,
+          name: activity.contact_name,
+        };
   return (
     <li className={styles.item} data-kind="activity">
       <span className={styles.icon} aria-hidden="true">
@@ -137,7 +160,14 @@ function ActivityItem({ activity, show, onEdit, onDelete, onDone }: ItemProps) {
         </p>
         {activity.follow_up_date && (
           <label className={`${styles.followUp} ${activity.overdue ? styles.overdue : ''}`}>
-            <input type="checkbox" checked={done} onChange={(e) => { setDone(e.target.checked); onDone(e.target.checked); }} />
+            <input
+              type="checkbox"
+              checked={done}
+              onChange={(e) => {
+                setDone(e.target.checked);
+                onDone(e.target.checked);
+              }}
+            />
             <span>Follow up {formatDate(activity.follow_up_date)}</span>
             <span className="visually-hidden">, mark done</span>
           </label>

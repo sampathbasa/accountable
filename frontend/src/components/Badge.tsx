@@ -12,7 +12,11 @@ interface BadgeProps {
 
 export function Badge({ background, color, children, mono, title }: BadgeProps) {
   return (
-    <span className={`${styles.badge} ${mono ? styles.mono : ''}`} style={{ background, color }} title={title}>
+    <span
+      className={`${styles.badge} ${mono ? styles.mono : ''}`}
+      style={{ background, color }}
+      title={title}
+    >
       {children}
     </span>
   );

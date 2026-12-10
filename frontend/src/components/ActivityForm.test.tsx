@@ -5,7 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 import { contact, deal, mockApi, renderWithProviders } from '../test/utils';
 import { ActivityForm, type ActivityContext } from './ActivityForm';
 
-const DEALS = [deal(1, 'Platform licence', { organization_name: 'Acme' }), deal(2, 'Fleet analytics', { organization_name: 'Bolt' })];
+const DEALS = [
+  deal(1, 'Platform licence', { organization_name: 'Acme' }),
+  deal(2, 'Fleet analytics', { organization_name: 'Bolt' }),
+];
 
 async function setup(context: ActivityContext, handlers: Record<string, unknown> = {}) {
   const calls = mockApi({
@@ -31,7 +34,9 @@ describe('ActivityForm', () => {
     await setup({ from: 'contact', contactId: 1, contactName: 'Ada Moss', deals: [DEALS[1]] });
     expect(screen.getByText('Ada Moss')).toBeInTheDocument();
     expect(screen.queryByLabelText('Contact')).not.toBeInTheDocument();
-    const options = within(screen.getByLabelText('Deal')).getAllByRole('option').map((o) => o.textContent);
+    const options = within(screen.getByLabelText('Deal'))
+      .getAllByRole('option')
+      .map((o) => o.textContent);
     expect(options).toEqual(['No deal', 'Fleet analytics, Bolt']);
   });
 
@@ -44,7 +49,10 @@ describe('ActivityForm', () => {
   });
 
   it('from a deal, fixes the deal and starts with its main contact', async () => {
-    const theDeal = deal(1, 'Platform licence', { main_contact_id: 2, main_contact_name: 'Ben Fry' });
+    const theDeal = deal(1, 'Platform licence', {
+      main_contact_id: 2,
+      main_contact_name: 'Ben Fry',
+    });
     const { calls, onOpenChange } = await setup(
       { from: 'deal', deal: theDeal },
       { 'POST /api/activities': { status: 201, body: {} } },
@@ -57,6 +65,13 @@ describe('ActivityForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     await vi.waitFor(() => expect(onOpenChange).toHaveBeenCalledWith(false));
     const body = calls.find((c) => c.method === 'POST')!.body as Record<string, unknown>;
-    expect(body).toMatchObject({ type: 'call', contact_id: 2, deal_id: 1, description: 'Agreed the licence count.', follow_up_date: null, done: false });
+    expect(body).toMatchObject({
+      type: 'call',
+      contact_id: 2,
+      deal_id: 1,
+      description: 'Agreed the licence count.',
+      follow_up_date: null,
+      done: false,
+    });
   });
 });

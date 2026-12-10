@@ -1,8 +1,10 @@
 """Engine, tables and the per-request connection (plan 2.3.1)."""
 
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import Request
+from fastapi import Depends, Request
 from sqlalchemy import (
     Boolean,
     CheckConstraint,
@@ -55,9 +57,7 @@ contacts = Table(
     Column("status", Text, nullable=False),
     *_timestamps(),
 )
-contacts.append_constraint(
-    CheckConstraint(contacts.c.status.in_(CONTACT_STATUSES), name="contact_status")
-)
+contacts.append_constraint(CheckConstraint(contacts.c.status.in_(CONTACT_STATUSES), name="contact_status"))
 
 deals = Table(
     "deals",
@@ -74,9 +74,7 @@ deals = Table(
     *_timestamps(),
 )
 deals.append_constraint(CheckConstraint(deals.c.stage.in_(STAGES), name="deal_stage"))
-deals.append_constraint(
-    CheckConstraint(deals.c.value_cents.between(0, MAX_VALUE_CENTS), name="deal_value")
-)
+deals.append_constraint(CheckConstraint(deals.c.value_cents.between(0, MAX_VALUE_CENTS), name="deal_value"))
 deals.append_constraint(CheckConstraint(deals.c.probability.between(0, 100), name="deal_probability"))
 Index("ix_deals_stage_position", deals.c.stage, deals.c.position)
 
@@ -135,7 +133,7 @@ def create_tables(engine: Engine) -> None:
     metadata.create_all(engine)
 
 
-def get_conn(request: Request):
+def get_conn(request: Request) -> Iterator[Connection]:
     """One connection and one transaction per request. Routes that write commit themselves."""
     conn: Connection = request.app.state.engine.connect()
     try:
@@ -145,3 +143,7 @@ def get_conn(request: Request):
         raise
     finally:
         conn.close()
+
+
+# The route parameter type for the request's connection.
+Conn = Annotated[Connection, Depends(get_conn)]

@@ -15,7 +15,9 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
   { variant = 'secondary', icon, small, className, children, type = 'button', ...rest },
   ref,
 ) {
-  const classes = [styles.button, styles[variant], small ? styles.small : '', className ?? ''].join(' ');
+  const classes = [styles.button, styles[variant], small ? styles.small : '', className ?? ''].join(
+    ' ',
+  );
   return (
     <button ref={ref} type={type} className={classes} {...rest}>
       {icon}

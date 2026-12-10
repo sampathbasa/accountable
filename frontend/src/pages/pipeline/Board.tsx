@@ -36,7 +36,8 @@ interface DragState {
 
 function toColumns(board: Pipeline): Columns {
   const result = {} as Columns;
-  for (const stage of STAGES) result[stage] = board.columns.find((c) => c.stage === stage)?.cards ?? [];
+  for (const stage of STAGES)
+    result[stage] = board.columns.find((c) => c.stage === stage)?.cards ?? [];
   return result;
 }
 
@@ -57,7 +58,10 @@ function findStage(columns: Columns, dealId: number): Stage | null {
 export function matchesSearch(deal: DealRow, search: string): boolean {
   const needle = search.trim().toLocaleLowerCase();
   if (!needle) return true;
-  return deal.name.toLocaleLowerCase().includes(needle) || deal.organization_name.toLocaleLowerCase().includes(needle);
+  return (
+    deal.name.toLocaleLowerCase().includes(needle) ||
+    deal.organization_name.toLocaleLowerCase().includes(needle)
+  );
 }
 
 /**
@@ -83,7 +87,8 @@ export function dropIndex(column: DealRow[], dealId: number, search: string): nu
  * sortable keyboard support does.
  */
 const boardKeyboardCoordinates: KeyboardCoordinateGetter = (event, args) => {
-  if (event.code !== 'ArrowLeft' && event.code !== 'ArrowRight') return sortableKeyboardCoordinates(event, args);
+  if (event.code !== 'ArrowLeft' && event.code !== 'ArrowRight')
+    return sortableKeyboardCoordinates(event, args);
   const { droppableRects, droppableContainers, collisionRect } = args.context;
   if (!collisionRect) return undefined;
   const columns = droppableContainers
@@ -93,13 +98,14 @@ const boardKeyboardCoordinates: KeyboardCoordinateGetter = (event, args) => {
     .filter((c): c is { id: UniqueIdentifier; rect: NonNullable<typeof c.rect> } => !!c.rect)
     .sort((a, b) => a.rect.left - b.rect.left);
   const centre = collisionRect.left + collisionRect.width / 2;
-  const current = columns.findIndex((c) => centre >= c.rect.left && centre <= c.rect.left + c.rect.width);
+  const current = columns.findIndex(
+    (c) => centre >= c.rect.left && centre <= c.rect.left + c.rect.width,
+  );
   const next = columns[current + (event.code === 'ArrowRight' ? 1 : -1)];
   if (current < 0 || !next) return undefined;
   event.preventDefault();
   return { x: next.rect.left, y: next.rect.top };
 };
-
 
 interface Props {
   board: Pipeline;
@@ -162,7 +168,12 @@ export function Board({ board, search, today, onAdd }: Props) {
     if (dealId === null) return;
     const cols = toColumns(board);
     const fromStage = findStage(cols, dealId)!;
-    setDrag({ columns: cols, dealId, fromStage, fromIndex: cols[fromStage].findIndex((d) => d.id === dealId) });
+    setDrag({
+      columns: cols,
+      dealId,
+      fromStage,
+      fromIndex: cols[fromStage].findIndex((d) => d.id === dealId),
+    });
   }
 
   function onDragOver({ active, over }: DragOverEvent) {
@@ -220,13 +231,20 @@ export function Board({ board, search, today, onAdd }: Props) {
   };
   const placeOf = (id: UniqueIdentifier | undefined) => {
     if (id === undefined) return 'nowhere';
-    const stage = stageOfColumnId(id) ?? (dealIdOf(id) !== null ? findStage(columns, dealIdOf(id)!) : null);
+    const stage =
+      stageOfColumnId(id) ?? (dealIdOf(id) !== null ? findStage(columns, dealIdOf(id)!) : null);
     return stage ? STAGE_LABELS[stage] : 'nowhere';
   };
   const announcements: Announcements = {
     onDragStart: ({ active }) => `Picked up ${nameOf(active.id)} in ${placeOf(active.id)}.`,
-    onDragOver: ({ active, over }) => (over ? `${nameOf(active.id)} is over ${placeOf(over.id)}.` : `${nameOf(active.id)} is not over a column.`),
-    onDragEnd: ({ active, over }) => (over ? `${nameOf(active.id)} dropped in ${placeOf(over.id)}.` : `${nameOf(active.id)} was not moved.`),
+    onDragOver: ({ active, over }) =>
+      over
+        ? `${nameOf(active.id)} is over ${placeOf(over.id)}.`
+        : `${nameOf(active.id)} is not over a column.`,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? `${nameOf(active.id)} dropped in ${placeOf(over.id)}.`
+        : `${nameOf(active.id)} was not moved.`,
     onDragCancel: ({ active }) => `Move cancelled. ${nameOf(active.id)} is back where it was.`,
   };
 
@@ -245,7 +263,9 @@ export function Board({ board, search, today, onAdd }: Props) {
       <div className={styles.board}>
         {STAGES.map((stage) => {
           const figures = board.columns.find((c) => c.stage === stage)!;
-          const cards = columns[stage].filter((d) => d.id === drag?.dealId || matchesSearch(d, search));
+          const cards = columns[stage].filter(
+            (d) => d.id === drag?.dealId || matchesSearch(d, search),
+          );
           return (
             <Column
               key={stage}
@@ -261,7 +281,13 @@ export function Board({ board, search, today, onAdd }: Props) {
           );
         })}
       </div>
-      <DragOverlay>{active ? <div className={`${styles.card} ${styles.overlay}`}><CardContent deal={active} /></div> : null}</DragOverlay>
+      <DragOverlay>
+        {active ? (
+          <div className={`${styles.card} ${styles.overlay}`}>
+            <CardContent deal={active} />
+          </div>
+        ) : null}
+      </DragOverlay>
     </DndContext>
   );
 }

@@ -24,7 +24,11 @@ export function addDaysISO(iso: string, days: number): string {
 }
 
 export function isISODate(text: string): boolean {
-  return /^\d{4}-\d{2}-\d{2}$/.test(text) && isValid(parseISO(text)) && toISODate(parseISO(text)) === text;
+  return (
+    /^\d{4}-\d{2}-\d{2}$/.test(text) &&
+    isValid(parseISO(text)) &&
+    toISODate(parseISO(text)) === text
+  );
 }
 
 /** `9 Dec 2026` */

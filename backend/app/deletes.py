@@ -96,7 +96,7 @@ def organization(conn: Connection, organization_id: int, execute: bool) -> dict:
     if not execute:
         return check
 
-    stages = set(_ids(conn, deals.c.stage, deals.c.id.in_(deal_ids)))
+    stages = set(conn.execute(select(deals.c.stage).where(deals.c.id.in_(deal_ids))).scalars())
     # Work out the delete set before the updates change which rows match.
     delete_ids = _ids(conn, activities.c.id, to_delete)
     conn.execute(update(activities).where(keep_on_contact).values(deal_id=None))

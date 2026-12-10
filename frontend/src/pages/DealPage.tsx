@@ -51,7 +51,11 @@ export function DealPage() {
 
   return (
     <>
-      <PageHeader title={deal.name} subtitle={deal.organization_name} badge={<StageBadge stage={deal.stage} />}>
+      <PageHeader
+        title={deal.name}
+        subtitle={deal.organization_name}
+        badge={<StageBadge stage={deal.stage} />}
+      >
         <Button icon={<Pencil />} onClick={() => setDialog('edit')}>
           Edit
         </Button>
@@ -65,15 +69,40 @@ export function DealPage() {
             <Panel title="Details">
               <Details
                 items={[
-                  { label: 'Organization', value: <Link to={`/organizations/${deal.organization_id}`}>{deal.organization_name}</Link> },
+                  {
+                    label: 'Organization',
+                    value: (
+                      <Link to={`/organizations/${deal.organization_id}`}>
+                        {deal.organization_name}
+                      </Link>
+                    ),
+                  },
                   {
                     label: 'Main contact',
-                    value: deal.main_contact_id && <Link to={`/contacts/${deal.main_contact_id}`}>{deal.main_contact_name}</Link>,
+                    value: deal.main_contact_id && (
+                      <Link to={`/contacts/${deal.main_contact_id}`}>{deal.main_contact_name}</Link>
+                    ),
                   },
-                  { label: 'Value', value: <span className="mono">{formatMoney(deal.value_cents)}</span> },
-                  { label: 'Probability', value: <span className="mono" data-testid="deal-probability">{deal.probability}%</span> },
-                  { label: 'Expected revenue', value: <span className="mono">{formatMoney(deal.expected_cents)}</span> },
-                  { label: 'Close date', value: deal.close_date && <DateText date={deal.close_date} late={deal.late} /> },
+                  {
+                    label: 'Value',
+                    value: <span className="mono">{formatMoney(deal.value_cents)}</span>,
+                  },
+                  {
+                    label: 'Probability',
+                    value: (
+                      <span className="mono" data-testid="deal-probability">
+                        {deal.probability}%
+                      </span>
+                    ),
+                  },
+                  {
+                    label: 'Expected revenue',
+                    value: <span className="mono">{formatMoney(deal.expected_cents)}</span>,
+                  },
+                  {
+                    label: 'Close date',
+                    value: deal.close_date && <DateText date={deal.close_date} late={deal.late} />,
+                  },
                 ]}
               />
             </Panel>

@@ -1,6 +1,15 @@
 import { afterEach, describe, expect, it } from 'vitest';
 
-import { addDaysISO, formatDate, formatDayMonth, formatFullDate, formatTime, formatWhen, isISODate, toISODate } from './dates';
+import {
+  addDaysISO,
+  formatDate,
+  formatDayMonth,
+  formatFullDate,
+  formatTime,
+  formatWhen,
+  isISODate,
+  toISODate,
+} from './dates';
 import { isLate } from './rules';
 
 const ORIGINAL_TZ = process.env.TZ;

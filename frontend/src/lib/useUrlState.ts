@@ -17,13 +17,15 @@ export function useUrlState() {
   const location = useLocation();
 
   useEffect(() => {
-    if (pending && pending.pathname === location.pathname && pending.search === location.search) pending = null;
+    if (pending && pending.pathname === location.pathname && pending.search === location.search)
+      pending = null;
     if (pending && pending.pathname !== location.pathname) pending = null;
   }, [location.pathname, location.search]);
 
   const set = useCallback(
     (changes: Record<string, string | null>) => {
-      const base = pending && pending.pathname === location.pathname ? pending.search : location.search;
+      const base =
+        pending && pending.pathname === location.pathname ? pending.search : location.search;
       const next = new URLSearchParams(base);
       for (const [key, value] of Object.entries(changes)) {
         if (value === null || value === '') next.delete(key);

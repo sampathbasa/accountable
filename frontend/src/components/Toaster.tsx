@@ -1,6 +1,14 @@
 import { X } from 'lucide-react';
 import { Toast } from 'radix-ui';
-import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 
 import styles from './Toaster.module.css';
 

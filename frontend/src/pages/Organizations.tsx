@@ -1,7 +1,11 @@
 import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { deleteOrganization, organizationDeleteCheck, useOrganizations } from '../api/organizations';
+import {
+  deleteOrganization,
+  organizationDeleteCheck,
+  useOrganizations,
+} from '../api/organizations';
 import type { OrganizationRow } from '../api/types';
 import { Button } from '../components/Button';
 import { ConfirmDelete } from '../components/ConfirmDelete';
@@ -78,7 +82,11 @@ export function Organizations() {
         )}
       </Panel>
       <OrganizationForm open={adding} onOpenChange={setAdding} />
-      <OrganizationForm open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} organization={editing ?? undefined} />
+      <OrganizationForm
+        open={editing !== null}
+        onOpenChange={(o) => !o && setEditing(null)}
+        organization={editing ?? undefined}
+      />
       {deleting && (
         <ConfirmDelete
           kind="organization"

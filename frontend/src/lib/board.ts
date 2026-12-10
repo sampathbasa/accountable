@@ -43,10 +43,20 @@ export function changeStage(deal: DealRow, stage: Stage, today: string): DealRow
  * Moves a card to `index` among the cards shown in `stage` (counted without the moving card),
  * applies the stage change rules and recomputes every column's figures and the board's.
  */
-export function applyMove(board: Pipeline, dealId: number, stage: Stage, index: number, today: string): Pipeline {
+export function applyMove(
+  board: Pipeline,
+  dealId: number,
+  stage: Stage,
+  index: number,
+  today: string,
+): Pipeline {
   const from = board.columns.find((c) => c.cards.some((card) => card.id === dealId));
   if (!from) return board;
-  const moving = changeStage(from.cards.find((card) => card.id === dealId)!, stage, today);
+  const moving = changeStage(
+    from.cards.find((card) => card.id === dealId)!,
+    stage,
+    today,
+  );
 
   const columns = board.columns.map((column) => {
     let cards = column.cards.filter((card) => card.id !== dealId);

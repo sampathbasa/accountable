@@ -23,16 +23,14 @@ def load_board(engine, before):
 
 def column_ids(engine, stage):
     with engine.connect() as conn:
-        return list(
-            conn.execute(
-                select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position)
-            ).scalars()
-        )
+        return list(conn.execute(select(deals.c.id).where(deals.c.stage == stage).order_by(deals.c.position)).scalars())
 
 
 def positions(engine, stage):
     with engine.connect() as conn:
-        return list(conn.execute(select(deals.c.position).where(deals.c.stage == stage).order_by(deals.c.position)).scalars())
+        return list(
+            conn.execute(select(deals.c.position).where(deals.c.stage == stage).order_by(deals.c.position)).scalars()
+        )
 
 
 @pytest.mark.parametrize("case", CASES, ids=[c["name"] for c in CASES])
@@ -47,7 +45,9 @@ def test_move_case(client, engine, monkeypatch, case):
     for stage in STAGES:
         expected = case["after"]["shown"].get(stage, []) + case["after"]["hidden"].get(stage, [])
         if stage not in case["after"]["shown"] and stage not in case["after"]["hidden"]:
-            expected = [d["id"] for d in case["before"]["shown"].get(stage, []) + case["before"]["hidden"].get(stage, [])]
+            expected = [
+                d["id"] for d in case["before"]["shown"].get(stage, []) + case["before"]["hidden"].get(stage, [])
+            ]
         assert column_ids(engine, stage) == expected, stage
         assert positions(engine, stage) == list(range(len(expected))), stage
 
@@ -62,7 +62,9 @@ def test_move_case(client, engine, monkeypatch, case):
     assert board["open_expected_cents"] == totals["open_expected_cents"]
     assert board["open_count"] == totals["open_count"]
     for col in board["columns"]:
-        assert [col["count"], col["value_cents"], col["expected_cents"], col["hidden_count"]] == totals["columns"][col["stage"]], col["stage"]
+        assert [col["count"], col["value_cents"], col["expected_cents"], col["hidden_count"]] == totals["columns"][
+            col["stage"]
+        ], col["stage"]
         shown = case["after"]["shown"].get(col["stage"])
         if shown is not None:
             assert [c["id"] for c in col["cards"]] == shown

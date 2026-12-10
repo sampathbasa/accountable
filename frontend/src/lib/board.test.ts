@@ -39,7 +39,9 @@ function boardFrom(c: (typeof cases)[number]): Pipeline {
       hidden_count: (hidden[stage] ?? []).length,
     };
   });
-  const open = columns.filter((col) => ['new', 'qualified', 'proposal', 'negotiation'].includes(col.stage));
+  const open = columns.filter((col) =>
+    ['new', 'qualified', 'proposal', 'negotiation'].includes(col.stage),
+  );
   return {
     columns,
     open_value_cents: open.reduce((s, col) => s + col.value_cents, 0),
@@ -56,9 +58,16 @@ describe.each(cases)('applyMove: $name', (c) => {
 
     for (const column of after.columns) {
       const expected = afterShown[column.stage];
-      if (expected) expect(column.cards.map((d) => d.id), column.stage).toEqual(expected);
+      if (expected)
+        expect(
+          column.cards.map((d) => d.id),
+          column.stage,
+        ).toEqual(expected);
       const totals = c.totals_after.columns[column.stage];
-      expect([column.count, column.value_cents, column.expected_cents, column.hidden_count], column.stage).toEqual(totals);
+      expect(
+        [column.count, column.value_cents, column.expected_cents, column.hidden_count],
+        column.stage,
+      ).toEqual(totals);
     }
     const deal = after.columns.flatMap((col) => col.cards).find((d) => d.id === c.move.deal_id)!;
     expect(deal.stage).toBe(c.move.stage);

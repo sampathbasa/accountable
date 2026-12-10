@@ -13,13 +13,22 @@ export function StageRibbon({ ribbon }: { ribbon: Dashboard['ribbon'] }) {
       {ribbon.map((r) => {
         const c = STAGE_COLORS[r.stage];
         return (
-          <li key={r.stage} style={{ flexGrow: r.value_cents / total, flexBasis: 0 }} className={styles.ribbonItem}>
-            <Link to="/pipeline" className={styles.ribbonBlock} style={{ background: c.solid, color: c.solidText }}>
+          <li
+            key={r.stage}
+            style={{ flexGrow: r.value_cents / total, flexBasis: 0 }}
+            className={styles.ribbonItem}
+          >
+            <Link
+              to="/pipeline"
+              className={styles.ribbonBlock}
+              style={{ background: c.solid, color: c.solidText }}
+            >
               <span className={styles.ribbonStage}>{STAGE_LABELS[r.stage]}</span>
               <span className={styles.ribbonValue}>{formatMoneyShort(r.value_cents)}</span>
             </Link>
             <span className={styles.ribbonSub}>
-              {r.count} {r.count === 1 ? 'deal' : 'deals'}, {formatMoneyShort(r.expected_cents)} expected
+              {r.count} {r.count === 1 ? 'deal' : 'deals'}, {formatMoneyShort(r.expected_cents)}{' '}
+              expected
             </span>
           </li>
         );

@@ -2,6 +2,7 @@
 
 from collections import Counter
 from datetime import date
+from itertools import pairwise
 
 from fastapi.testclient import TestClient
 from sqlalchemy import select
@@ -34,8 +35,13 @@ def test_counts(tmp_path):
     data = snapshot(engine)
     assert len(data["organizations"]) == 25
     assert Counter(o["industry"] for o in data["organizations"]) == {
-        "Financial services": 4, "Healthcare": 4, "Retail": 4, "Manufacturing": 4,
-        "Logistics": 3, "Education": 3, "Professional services": 3,
+        "Financial services": 4,
+        "Healthcare": 4,
+        "Retail": 4,
+        "Manufacturing": 4,
+        "Logistics": 3,
+        "Education": 3,
+        "Professional services": 3,
     }
     people = data["contacts"]
     assert len(people) == 80
@@ -75,9 +81,11 @@ def test_invariants(tmp_path):
             assert people[d["main_contact_id"]]["status"] == "customer"
     assert sum(1 for d in data["deals"] if d["main_contact_id"] is None) == 2
     open_with_lead = [
-        d for d in data["deals"]
+        d
+        for d in data["deals"]
         if d["stage"] in ("new", "qualified", "proposal", "negotiation")
-        and d["main_contact_id"] and people[d["main_contact_id"]]["status"] == "lead"
+        and d["main_contact_id"]
+        and people[d["main_contact_id"]]["status"] == "lead"
     ]
     assert len(open_with_lead) >= 3
     for stage in ("new", "won"):
@@ -110,7 +118,7 @@ def test_stage_history(tmp_path):
         assert changes[0]["from_stage"] is None and changes[0]["to_stage"] in ("new", "qualified")
         assert changes[0]["changed_at"] == d["created_at"]
         assert changes[-1]["to_stage"] == d["stage"]
-        for before, after in zip(changes, changes[1:]):
+        for before, after in pairwise(changes):
             assert after["from_stage"] == before["to_stage"]
         if d["stage"] in ("won", "lost"):
             assert changes[-1]["changed_at"][:10] == d["close_date"]
@@ -119,7 +127,9 @@ def test_stage_history(tmp_path):
             assert changes[-1]["changed_at"][:10] < TODAY.isoformat()
         if d["stage"] == "lost":
             lost_from.add(changes[-1]["from_stage"])
-        if any(order.index(c["to_stage"]) < order.index(c["from_stage"]) for c in changes[1:] if c["to_stage"] != "lost"):
+        if any(
+            order.index(c["to_stage"]) < order.index(c["from_stage"]) for c in changes[1:] if c["to_stage"] != "lost"
+        ):
             moved_back += 1
             assert d["stage"] in ("new", "qualified", "proposal", "negotiation")
     assert lost_from == {"new", "qualified", "proposal", "negotiation"}

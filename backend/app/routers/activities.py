@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Response
 from sqlalchemy import delete, insert, update
 from sqlalchemy.engine import Connection
 
 from .. import clock, queries
-from ..db import activities, contacts, deals, get_conn
+from ..db import Conn, activities, contacts, deals
 from ..schemas import MESSAGES, ActivityCreate, ActivityUpdate, field_error
 
 router = APIRouter(prefix="/activities", tags=["activities"])
@@ -22,7 +22,7 @@ def _check_links(conn: Connection, values: dict) -> None:
 
 
 @router.post("", status_code=201)
-def add_activity(body: ActivityCreate, conn: Connection = Depends(get_conn)) -> dict:
+def add_activity(body: ActivityCreate, conn: Conn) -> dict:
     values = body.model_dump()
     _check_links(conn, values)
     if values["deal_id"] is not None and values["contact_id"] is None:
@@ -31,14 +31,16 @@ def add_activity(body: ActivityCreate, conn: Connection = Depends(get_conn)) -> 
     if values["follow_up_date"] is None:
         values["done"] = False
     now = clock.now_str()
-    new_id = conn.execute(insert(activities).values(**values, created_at=now, updated_at=now)).inserted_primary_key[0]
+    new_id = conn.execute(
+        insert(activities).values(**values, created_at=now, updated_at=now).returning(activities.c.id)
+    ).scalar_one()
     reply = queries.activity(conn, new_id, clock.today())
     conn.commit()
     return reply
 
 
 @router.patch("/{activity_id}")
-def edit_activity(activity_id: int, body: ActivityUpdate, conn: Connection = Depends(get_conn)) -> dict:
+def edit_activity(activity_id: int, body: ActivityUpdate, conn: Conn) -> dict:
     current = queries.get_row(conn, activities, activity_id)
     changes = body.patch()
     merged = {**current, **changes}
@@ -55,7 +57,7 @@ def edit_activity(activity_id: int, body: ActivityUpdate, conn: Connection = Dep
 
 
 @router.delete("/{activity_id}", status_code=204)
-def delete_activity(activity_id: int, conn: Connection = Depends(get_conn)) -> Response:
+def delete_activity(activity_id: int, conn: Conn) -> Response:
     queries.get_row(conn, activities, activity_id)
     conn.execute(delete(activities).where(activities.c.id == activity_id))
     conn.commit()

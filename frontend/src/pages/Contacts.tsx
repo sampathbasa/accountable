@@ -51,7 +51,11 @@ export function Contacts() {
   const all = contacts.data ?? [];
   const tabs = [
     { value: null, label: 'All', count: all.length },
-    ...STATUSES.map((s) => ({ value: s, label: STATUS_LABELS[s], count: all.filter((c) => c.status === s).length })),
+    ...STATUSES.map((s) => ({
+      value: s,
+      label: STATUS_LABELS[s],
+      count: all.filter((c) => c.status === s).length,
+    })),
   ];
   const rows = status ? all.filter((c) => c.status === status) : all;
 
@@ -83,12 +87,23 @@ export function Contacts() {
             onEdit={setEditing}
             onDelete={setDeleting}
             emptyAction={addButton}
-            toolbar={<FilterTabs label="Status" tabs={tabs} value={status} onChange={(v) => set({ status: v })} />}
+            toolbar={
+              <FilterTabs
+                label="Status"
+                tabs={tabs}
+                value={status}
+                onChange={(v) => set({ status: v })}
+              />
+            }
           />
         )}
       </Panel>
       <ContactForm open={adding} onOpenChange={setAdding} />
-      <ContactForm open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} contact={editing ?? undefined} />
+      <ContactForm
+        open={editing !== null}
+        onOpenChange={(o) => !o && setEditing(null)}
+        contact={editing ?? undefined}
+      />
       {deleting && (
         <ConfirmDelete
           kind="contact"

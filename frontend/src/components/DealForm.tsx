@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { z } from 'zod';
 
 import { useContacts } from '../api/contacts';
@@ -37,7 +37,15 @@ export const dealSchema = z.object({
 });
 
 type Values = z.input<typeof dealSchema>;
-const FIELDS = ['name', 'organization_id', 'main_contact_id', 'stage', 'value', 'probability', 'close_date'] as const;
+const FIELDS = [
+  'name',
+  'organization_id',
+  'main_contact_id',
+  'stage',
+  'value',
+  'probability',
+  'close_date',
+] as const;
 
 interface Props {
   open: boolean;
@@ -64,6 +72,30 @@ export function DealForm(props: Props) {
   );
 }
 
+function editDefaults(deal: Deal): Values {
+  return {
+    name: deal.name,
+    organization_id: String(deal.organization_id),
+    main_contact_id: String(deal.main_contact_id ?? ''),
+    stage: deal.stage,
+    value: centsToDollarsText(deal.value_cents),
+    probability: String(deal.probability),
+    close_date: deal.close_date ?? '',
+  };
+}
+
+function addDefaults(organizationId: number | undefined, stage: Stage = 'new'): Values {
+  return {
+    name: '',
+    organization_id: String(organizationId ?? ''),
+    main_contact_id: '',
+    stage,
+    value: '',
+    probability: String(USUAL_PROBABILITY[stage]),
+    close_date: '',
+  };
+}
+
 function DealFormBody({ onOpenChange, deal, organizationId, stage, onSaved }: Props) {
   const toast = useToast();
   const offer = useCustomerOffer();
@@ -71,28 +103,19 @@ function DealFormBody({ onOpenChange, deal, organizationId, stage, onSaved }: Pr
   const contacts = useContacts();
   const add = useAddDeal();
   const edit = useEditDeal();
-  const startStage: Stage = deal?.stage ?? stage ?? 'new';
   const {
     register,
     handleSubmit,
     setError,
     setValue,
-    watch,
+    control,
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(dealSchema),
-    defaultValues: {
-      name: deal?.name ?? '',
-      organization_id: String(deal?.organization_id ?? organizationId ?? ''),
-      main_contact_id: String(deal?.main_contact_id ?? ''),
-      stage: startStage,
-      value: deal ? centsToDollarsText(deal.value_cents) : '',
-      probability: String(deal?.probability ?? USUAL_PROBABILITY[startStage]),
-      close_date: deal?.close_date ?? '',
-    },
+    defaultValues: deal ? editDefaults(deal) : addDefaults(organizationId, stage),
   });
 
-  const chosenOrg = watch('organization_id');
+  const chosenOrg = useWatch({ control, name: 'organization_id' });
   const stageField = register('stage');
   const valueField = register('value');
 
@@ -125,8 +148,8 @@ function DealFormBody({ onOpenChange, deal, organizationId, stage, onSaved }: Pr
 
   if (!organizations.data || !contacts.data) return <p className="secondary">Loading the form</p>;
 
-  const orgs = [...(organizations.data ?? [])].sort((a, b) => a.name.localeCompare(b.name));
-  const people = [...(contacts.data ?? [])].sort((a, b) => a.name.localeCompare(b.name));
+  const orgs = [...organizations.data].sort((a, b) => a.name.localeCompare(b.name));
+  const people = [...contacts.data].sort((a, b) => a.name.localeCompare(b.name));
   const orgId = Number(chosenOrg);
   const own = people.filter((c) => c.organization_id === orgId);
   const others = people.filter((c) => c.organization_id !== orgId);
@@ -135,10 +158,25 @@ function DealFormBody({ onOpenChange, deal, organizationId, stage, onSaved }: Pr
   return (
     <form className={formClass} onSubmit={handleSubmit(onSubmit)} noValidate>
       <Field label="Name" htmlFor="deal-name" required error={errors.name?.message}>
-        <input id="deal-name" className={inputClass} aria-invalid={!!errors.name} {...register('name')} />
+        <input
+          id="deal-name"
+          className={inputClass}
+          aria-invalid={!!errors.name}
+          {...register('name')}
+        />
       </Field>
-      <Field label="Organization" htmlFor="deal-organization" required error={errors.organization_id?.message}>
-        <select id="deal-organization" className={inputClass} aria-invalid={!!errors.organization_id} {...register('organization_id')}>
+      <Field
+        label="Organization"
+        htmlFor="deal-organization"
+        required
+        error={errors.organization_id?.message}
+      >
+        <select
+          id="deal-organization"
+          className={inputClass}
+          aria-invalid={!!errors.organization_id}
+          {...register('organization_id')}
+        >
           <option value="">Choose an organization</option>
           {orgs.map((o) => (
             <option key={o.id} value={o.id}>
@@ -177,7 +215,8 @@ function DealFormBody({ onOpenChange, deal, organizationId, stage, onSaved }: Pr
             {...stageField}
             onChange={(e) => {
               void stageField.onChange(e);
-              if (isStage(e.target.value)) setValue('probability', String(USUAL_PROBABILITY[e.target.value]));
+              if (isStage(e.target.value))
+                setValue('probability', String(USUAL_PROBABILITY[e.target.value]));
             }}
           >
             {STAGES.map((s) => (
@@ -187,8 +226,19 @@ function DealFormBody({ onOpenChange, deal, organizationId, stage, onSaved }: Pr
             ))}
           </select>
         </Field>
-        <Field label="Probability (%)" htmlFor="deal-probability" required error={errors.probability?.message}>
-          <input id="deal-probability" inputMode="numeric" className={inputClass} aria-invalid={!!errors.probability} {...register('probability')} />
+        <Field
+          label="Probability (%)"
+          htmlFor="deal-probability"
+          required
+          error={errors.probability?.message}
+        >
+          <input
+            id="deal-probability"
+            inputMode="numeric"
+            className={inputClass}
+            aria-invalid={!!errors.probability}
+            {...register('probability')}
+          />
         </Field>
       </div>
       <div className={rowClass}>
@@ -208,7 +258,13 @@ function DealFormBody({ onOpenChange, deal, organizationId, stage, onSaved }: Pr
           />
         </Field>
         <Field label="Close date" htmlFor="deal-close" error={errors.close_date?.message}>
-          <input id="deal-close" type="date" className={inputClass} aria-invalid={!!errors.close_date} {...register('close_date')} />
+          <input
+            id="deal-close"
+            type="date"
+            className={inputClass}
+            aria-invalid={!!errors.close_date}
+            {...register('close_date')}
+          />
         </Field>
       </div>
       <FormActions onCancel={() => onOpenChange(false)} saving={isSubmitting} />

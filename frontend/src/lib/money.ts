@@ -30,7 +30,10 @@ const DOLLARS = /^(\d+)(?:\.(\d{1,2}))?$/;
 
 /** Dollars typed in a form (`12,500` or `12500.50`) to cents, as text, with no floating point. */
 export function parseDollars(text: string): number | null {
-  const cleaned = text.trim().replace(/^US\$|^\$/i, '').replace(/[,\s]/g, '');
+  const cleaned = text
+    .trim()
+    .replace(/^US\$|^\$/i, '')
+    .replace(/[,\s]/g, '');
   const match = DOLLARS.exec(cleaned);
   if (!match) return null;
   const [, whole, fraction = ''] = match;

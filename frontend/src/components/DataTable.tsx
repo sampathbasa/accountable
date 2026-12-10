@@ -8,7 +8,7 @@ import {
   type Updater,
 } from '@tanstack/react-table';
 import { ArrowDown, ArrowUp } from 'lucide-react';
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { useUrlState } from '../lib/useUrlState';
@@ -71,12 +71,18 @@ export function DataTable<T extends { id: number }>({
   const { params, set } = useUrlState();
   const q = params.get('q') ?? '';
   const [text, setText] = useState(q);
-  useEffect(() => {
-    setText((current) => (current === q ? current : q));
-  }, [q]);
+  const [shownQ, setShownQ] = useState(q);
+  if (q !== shownQ) {
+    // The URL changed, for example with Back: show its search.
+    setShownQ(q);
+    setText(q);
+  }
 
   const sortId = params.get('sort') ?? 'name';
-  const sorting: SortingState = useMemo(() => [{ id: sortId, desc: params.get('dir') === 'desc' }], [sortId, params]);
+  const sorting: SortingState = useMemo(
+    () => [{ id: sortId, desc: params.get('dir') === 'desc' }],
+    [sortId, params],
+  );
 
   function onSortingChange(updater: Updater<SortingState>) {
     const next = typeof updater === 'function' ? updater(sorting) : updater;
@@ -108,7 +114,11 @@ export function DataTable<T extends { id: number }>({
     if (!needle) return rows;
     const specs = columns.filter((c) => searchColumns.includes(c.id));
     return rows.filter((row) =>
-      specs.some((spec) => String(spec.value(row) ?? '').toLocaleLowerCase().includes(needle)),
+      specs.some((spec) =>
+        String(spec.value(row) ?? '')
+          .toLocaleLowerCase()
+          .includes(needle),
+      ),
     );
   }, [rows, q, columns, searchColumns]);
 
@@ -157,12 +167,20 @@ export function DataTable<T extends { id: number }>({
                       <th
                         key={header.id}
                         className={spec.kind === 'number' ? styles.number : undefined}
-                        aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
+                        aria-sort={
+                          sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'
+                        }
                       >
-                        <button type="button" className={styles.sort} onClick={header.column.getToggleSortingHandler()}>
+                        <button
+                          type="button"
+                          className={styles.sort}
+                          onClick={header.column.getToggleSortingHandler()}
+                        >
                           {spec.header}
                           {sorted === 'asc' && <ArrowUp size={14} aria-label="sorted ascending" />}
-                          {sorted === 'desc' && <ArrowDown size={14} aria-label="sorted descending" />}
+                          {sorted === 'desc' && (
+                            <ArrowDown size={14} aria-label="sorted descending" />
+                          )}
                         </button>
                       </th>
                     );
@@ -189,7 +207,10 @@ export function DataTable<T extends { id: number }>({
                     {columns.map((spec) => {
                       const content = spec.cell ? spec.cell(item) : spec.value(item);
                       return (
-                        <td key={spec.id} className={spec.kind === 'number' ? styles.number : undefined}>
+                        <td
+                          key={spec.id}
+                          className={spec.kind === 'number' ? styles.number : undefined}
+                        >
                           {spec.link ? (
                             <Link to={rowHref(item)} className={styles.name}>
                               {content}
@@ -201,7 +222,11 @@ export function DataTable<T extends { id: number }>({
                       );
                     })}
                     <td className={styles.menuCell}>
-                      <RowMenu label={rowLabel(item)} onEdit={() => onEdit(item)} onDelete={() => onDelete(item)} />
+                      <RowMenu
+                        label={rowLabel(item)}
+                        onEdit={() => onEdit(item)}
+                        onDelete={() => onDelete(item)}
+                      />
                     </td>
                   </tr>
                 );

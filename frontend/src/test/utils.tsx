@@ -8,7 +8,9 @@ import type { ContactRow, DealRow, OrganizationRow } from '../api/types';
 import { Toaster } from '../components/Toaster';
 
 export function makeTestClient() {
-  return new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } } });
+  return new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: Infinity }, mutations: { retry: false } },
+  });
 }
 
 /** Shows where the router is, and whether the last change replaced the history entry. */
@@ -29,7 +31,10 @@ interface Options {
   client?: QueryClient;
 }
 
-export function renderWithProviders(ui: ReactNode, { route = '/', path = '*', client = makeTestClient() }: Options = {}) {
+export function renderWithProviders(
+  ui: ReactNode,
+  { route = '/', path = '*', client = makeTestClient() }: Options = {},
+) {
   const result = render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[route]}>
@@ -53,7 +58,9 @@ export function renderWithProviders(ui: ReactNode, { route = '/', path = '*', cl
   return { ...result, client };
 }
 
-type Handler = (body: unknown) => { status?: number; body?: unknown } | Promise<{ status?: number; body?: unknown }>;
+type Handler = (
+  body: unknown,
+) => { status?: number; body?: unknown } | Promise<{ status?: number; body?: unknown }>;
 
 /**
  * Replaces fetch with handlers keyed "METHOD /api/path". Returns the calls made, in order.
@@ -68,9 +75,12 @@ export function mockApi(handlers: Record<string, Handler | unknown>) {
     calls.push({ method, path, body });
     const handler = handlers[`${method} ${path}`];
     if (handler === undefined) {
-      return new Response(JSON.stringify({ message: `No handler for ${method} ${path}` }), { status: 404 });
+      return new Response(JSON.stringify({ message: `No handler for ${method} ${path}` }), {
+        status: 404,
+      });
     }
-    const result = typeof handler === 'function' ? await (handler as Handler)(body) : { body: handler };
+    const result =
+      typeof handler === 'function' ? await (handler as Handler)(body) : { body: handler };
     const status = result.status ?? 200;
     return new Response(status === 204 ? null : JSON.stringify(result.body ?? null), {
       status,
@@ -83,7 +93,11 @@ export function mockApi(handlers: Record<string, Handler | unknown>) {
 
 const STAMP = '2026-01-01T09:00:00';
 
-export function org(id: number, name: string, extra: Partial<OrganizationRow> = {}): OrganizationRow {
+export function org(
+  id: number,
+  name: string,
+  extra: Partial<OrganizationRow> = {},
+): OrganizationRow {
   return {
     id,
     name,

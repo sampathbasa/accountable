@@ -12,7 +12,9 @@ export function TopPanel({ data }: { data: Dashboard }) {
       <div className={styles.figures}>
         <Link to="/pipeline" className={styles.figure} data-testid="open-pipeline">
           <span className={styles.figureLabel}>Open pipeline</span>
-          <span className={`${styles.figureValue} ${styles.big}`}>{formatMoney(open.value_cents)}</span>
+          <span className={`${styles.figureValue} ${styles.big}`}>
+            {formatMoney(open.value_cents)}
+          </span>
           <span className={styles.figureSub}>
             {open.count} open {open.count === 1 ? 'deal' : 'deals'}
           </span>

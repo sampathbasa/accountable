@@ -40,9 +40,17 @@ describe('DealForm', () => {
     const select = screen.getByLabelText('Main contact');
     const groups = within(select).getAllByRole('group');
     expect(groups[0]).toHaveAttribute('label', 'Bolt');
-    expect(within(groups[0]).getAllByRole('option').map((o) => o.textContent)).toEqual(['Amy Bolt', 'Bea Bolt']);
+    expect(
+      within(groups[0])
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Amy Bolt', 'Bea Bolt']);
     expect(groups[1]).toHaveAttribute('label', 'Other contacts');
-    expect(within(groups[1]).getAllByRole('option').map((o) => o.textContent)).toEqual(['Zed Acme, Acme']);
+    expect(
+      within(groups[1])
+        .getAllByRole('option')
+        .map((o) => o.textContent),
+    ).toEqual(['Zed Acme, Acme']);
   });
 
   it('requires a name, an organization and a value', async () => {
@@ -55,7 +63,12 @@ describe('DealForm', () => {
   });
 
   it('sends dollars as cents', async () => {
-    const { calls, onOpenChange } = await setup({ 'POST /api/deals': { status: 201, body: { ...deal(9, 'Platform licence'), offer_customer: null } } });
+    const { calls, onOpenChange } = await setup({
+      'POST /api/deals': {
+        status: 201,
+        body: { ...deal(9, 'Platform licence'), offer_customer: null },
+      },
+    });
     await screen.findByRole('option', { name: 'Acme' });
     await userEvent.type(screen.getByLabelText(/^Name/), 'Platform licence');
     await userEvent.selectOptions(screen.getByLabelText(/Organization/), '1');

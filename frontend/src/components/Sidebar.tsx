@@ -21,7 +21,11 @@ export function Sidebar() {
         <ul className={styles.menu}>
           {LINKS.map(({ to, label, icon: Icon, end }) => (
             <li key={to}>
-              <NavLink to={to} end={end} className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}>
+              <NavLink
+                to={to}
+                end={end}
+                className={({ isActive }) => `${styles.link} ${isActive ? styles.active : ''}`}
+              >
                 <Icon size={18} strokeWidth={1.75} aria-hidden="true" />
                 {label}
               </NavLink>

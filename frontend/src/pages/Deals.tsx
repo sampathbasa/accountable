@@ -47,8 +47,20 @@ export function Deals() {
         kind: 'number',
         cell: (d) => <StageBadge stage={d.stage} />,
       },
-      { id: 'value', header: 'Value', value: (d) => d.value_cents, kind: 'number', cell: (d) => formatMoney(d.value_cents) },
-      { id: 'probability', header: 'Probability', value: (d) => d.probability, kind: 'number', cell: (d) => `${d.probability}%` },
+      {
+        id: 'value',
+        header: 'Value',
+        value: (d) => d.value_cents,
+        kind: 'number',
+        cell: (d) => formatMoney(d.value_cents),
+      },
+      {
+        id: 'probability',
+        header: 'Probability',
+        value: (d) => d.probability,
+        kind: 'number',
+        cell: (d) => `${d.probability}%`,
+      },
       {
         id: 'expected',
         header: 'Expected revenue',
@@ -105,12 +117,23 @@ export function Deals() {
             onEdit={setEditing}
             onDelete={setDeleting}
             emptyAction={addButton}
-            toolbar={<FilterTabs label="Stage" tabs={tabs} value={filter} onChange={(v) => set({ stage: v })} />}
+            toolbar={
+              <FilterTabs
+                label="Stage"
+                tabs={tabs}
+                value={filter}
+                onChange={(v) => set({ stage: v })}
+              />
+            }
           />
         )}
       </Panel>
       <DealForm open={adding} onOpenChange={setAdding} />
-      <DealForm open={editing !== null} onOpenChange={(o) => !o && setEditing(null)} deal={editing ?? undefined} />
+      <DealForm
+        open={editing !== null}
+        onOpenChange={(o) => !o && setEditing(null)}
+        deal={editing ?? undefined}
+      />
       {deleting && (
         <ConfirmDelete
           kind="deal"

@@ -15,7 +15,8 @@ export interface DealInput {
   close_date: string | null;
 }
 
-export const useDeals = () => useQuery({ queryKey: ['deals'], queryFn: () => api.get<DealRow[]>('/deals') });
+export const useDeals = () =>
+  useQuery({ queryKey: ['deals'], queryFn: () => api.get<DealRow[]>('/deals') });
 
 export const useDeal = (id: number) =>
   useQuery({ queryKey: ['deal', id], queryFn: () => api.get<DealDetail>(`/deals/${id}`) });
@@ -23,7 +24,9 @@ export const useDeal = (id: number) =>
 export const useAddDeal = () => useChange((body: DealInput) => api.post<DealSaved>('/deals', body));
 
 export const useEditDeal = () =>
-  useChange(({ id, ...body }: Partial<DealInput> & { id: number }) => api.patch<DealSaved>(`/deals/${id}`, body));
+  useChange(({ id, ...body }: Partial<DealInput> & { id: number }) =>
+    api.patch<DealSaved>(`/deals/${id}`, body),
+  );
 
 export const moveDeal = (dealId: number, stage: Stage, index: number) =>
   api.post<DealSaved>(`/deals/${dealId}/move`, { stage, index });

@@ -33,7 +33,10 @@ function list(parts: string[]): string {
 }
 
 /** The sentence about what goes with the record, from the delete-check counts. */
-export function describeDelete(kind: RecordKind, check: Extract<DeleteCheck, { blocked: false }>): string {
+export function describeDelete(
+  kind: RecordKind,
+  check: Extract<DeleteCheck, { blocked: false }>,
+): string {
   const { deletes, keeps } = check;
   const parts: string[] = [];
   if (deletes.contacts) parts.push(plural(deletes.contacts, 'contact', 'contacts'));
@@ -41,13 +44,17 @@ export function describeDelete(kind: RecordKind, check: Extract<DeleteCheck, { b
   if (deletes.activities) parts.push(plural(deletes.activities, 'activity', 'activities'));
   if (kind === 'deal' && deletes.stage_changes) parts.push('its stage history');
 
-  const sentences = [parts.length ? `This also deletes ${list(parts)}.` : 'Nothing else is deleted.'];
+  const sentences = [
+    parts.length ? `This also deletes ${list(parts)}.` : 'Nothing else is deleted.',
+  ];
   const kept = keeps.activities;
   if (kept) {
     const subject = plural(kept, 'activity', 'activities');
     const verb = kept === 1 ? 'stays' : 'stay';
     if (kind === 'organization') {
-      sentences.push(`${subject} ${verb}, because ${kept === 1 ? "it's" : "they're"} also linked to another organization's contact or deal.`);
+      sentences.push(
+        `${subject} ${verb}, because ${kept === 1 ? "it's" : "they're"} also linked to another organization's contact or deal.`,
+      );
     } else if (kind === 'contact') {
       sentences.push(`${subject} ${verb} on ${kept === 1 ? 'its deal' : 'their deals'}.`);
     } else {
@@ -57,10 +64,27 @@ export function describeDelete(kind: RecordKind, check: Extract<DeleteCheck, { b
   return sentences.join(' ');
 }
 
-const LABELS: Record<RecordKind, string> = { organization: 'organization', contact: 'contact', deal: 'deal' };
-const TITLE_CASE: Record<RecordKind, string> = { organization: 'Organization', contact: 'Contact', deal: 'Deal' };
+const LABELS: Record<RecordKind, string> = {
+  organization: 'organization',
+  contact: 'contact',
+  deal: 'deal',
+};
+const TITLE_CASE: Record<RecordKind, string> = {
+  organization: 'Organization',
+  contact: 'Contact',
+  deal: 'Deal',
+};
 
-export function ConfirmDelete({ kind, id, name, open, onOpenChange, check, remove, onDeleted }: Props) {
+export function ConfirmDelete({
+  kind,
+  id,
+  name,
+  open,
+  onOpenChange,
+  check,
+  remove,
+  onDeleted,
+}: Props) {
   const client = useQueryClient();
   const toast = useToast();
   const [deleting, setDeleting] = useState(false);

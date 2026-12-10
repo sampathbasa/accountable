@@ -16,7 +16,11 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const EMAIL_MESSAGE = 'Enter an email address like name@company.com';
 
 export const contactSchema = z.object({
-  name: z.string().trim().min(1, 'Enter a name for the contact').max(200, 'Enter a name for the contact'),
+  name: z
+    .string()
+    .trim()
+    .min(1, 'Enter a name for the contact')
+    .max(200, 'Enter a name for the contact'),
   email: z
     .string()
     .trim()
@@ -54,6 +58,17 @@ export function ContactForm(props: Props) {
   );
 }
 
+function contactDefaults(contact: Contact | undefined, organizationId: number | undefined): Values {
+  return {
+    name: contact?.name ?? '',
+    email: contact?.email ?? '',
+    phone: contact?.phone ?? '',
+    job_title: contact?.job_title ?? '',
+    organization_id: String(contact?.organization_id ?? organizationId ?? ''),
+    status: contact?.status ?? 'lead',
+  };
+}
+
 function ContactFormBody({ onOpenChange, contact, organizationId, onSaved }: Props) {
   const toast = useToast();
   const organizations = useOrganizations();
@@ -66,14 +81,7 @@ function ContactFormBody({ onOpenChange, contact, organizationId, onSaved }: Pro
     formState: { errors, isSubmitting },
   } = useForm<Values>({
     resolver: zodResolver(contactSchema),
-    defaultValues: {
-      name: contact?.name ?? '',
-      email: contact?.email ?? '',
-      phone: contact?.phone ?? '',
-      job_title: contact?.job_title ?? '',
-      organization_id: String(contact?.organization_id ?? organizationId ?? ''),
-      status: contact?.status ?? 'lead',
-    },
+    defaultValues: contactDefaults(contact, organizationId),
   });
 
   async function onSubmit(values: Values) {
@@ -86,7 +94,9 @@ function ContactFormBody({ onOpenChange, contact, organizationId, onSaved }: Pro
       status: values.status as ContactStatus,
     };
     try {
-      const saved = contact ? await edit.mutateAsync({ id: contact.id, ...body }) : await add.mutateAsync(body);
+      const saved = contact
+        ? await edit.mutateAsync({ id: contact.id, ...body })
+        : await add.mutateAsync(body);
       toast({ message: contact ? 'Contact saved' : 'Contact added' });
       onOpenChange(false);
       onSaved?.(saved);
@@ -98,14 +108,23 @@ function ContactFormBody({ onOpenChange, contact, organizationId, onSaved }: Pro
 
   if (!organizations.data) return <p className="secondary">Loading the form</p>;
 
-  const sorted = [...(organizations.data ?? [])].sort((a, b) => a.name.localeCompare(b.name));
+  const sorted = [...organizations.data].sort((a, b) => a.name.localeCompare(b.name));
 
   return (
     <form className={formClass} onSubmit={handleSubmit(onSubmit)} noValidate>
       <Field label="Name" htmlFor="contact-name" required error={errors.name?.message}>
-        <input id="contact-name" className={inputClass} aria-invalid={!!errors.name} {...register('name')} />
+        <input
+          id="contact-name"
+          className={inputClass}
+          aria-invalid={!!errors.name}
+          {...register('name')}
+        />
       </Field>
-      <Field label="Organization" htmlFor="contact-organization" error={errors.organization_id?.message}>
+      <Field
+        label="Organization"
+        htmlFor="contact-organization"
+        error={errors.organization_id?.message}
+      >
         <select id="contact-organization" className={inputClass} {...register('organization_id')}>
           <option value="">No organization</option>
           {sorted.map((o) => (
@@ -116,14 +135,31 @@ function ContactFormBody({ onOpenChange, contact, organizationId, onSaved }: Pro
         </select>
       </Field>
       <Field label="Job title" htmlFor="contact-job" error={errors.job_title?.message}>
-        <input id="contact-job" className={inputClass} aria-invalid={!!errors.job_title} {...register('job_title')} />
+        <input
+          id="contact-job"
+          className={inputClass}
+          aria-invalid={!!errors.job_title}
+          {...register('job_title')}
+        />
       </Field>
       <div className={rowClass}>
         <Field label="Email" htmlFor="contact-email" error={errors.email?.message}>
-          <input id="contact-email" type="email" className={inputClass} aria-invalid={!!errors.email} {...register('email')} />
+          <input
+            id="contact-email"
+            type="email"
+            className={inputClass}
+            aria-invalid={!!errors.email}
+            {...register('email')}
+          />
         </Field>
         <Field label="Phone" htmlFor="contact-phone" error={errors.phone?.message}>
-          <input id="contact-phone" type="tel" className={inputClass} aria-invalid={!!errors.phone} {...register('phone')} />
+          <input
+            id="contact-phone"
+            type="tel"
+            className={inputClass}
+            aria-invalid={!!errors.phone}
+            {...register('phone')}
+          />
         </Field>
       </div>
       <Field label="Status" htmlFor="contact-status" required error={errors.status?.message}>

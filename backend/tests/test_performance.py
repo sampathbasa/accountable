@@ -9,6 +9,8 @@ from backend.app import seed
 from backend.app.clock import today
 from backend.app.main import create_app
 
+pytestmark = pytest.mark.performance
+
 PATHS = ["/api/organizations", "/api/contacts", "/api/deals", "/api/dashboard", "/api/pipeline"]
 
 

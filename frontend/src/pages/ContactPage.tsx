@@ -32,7 +32,11 @@ export function ContactPage() {
 
   return (
     <>
-      <PageHeader title={contact.name} subtitle={contact.job_title ?? 'Contact'} badge={<StatusBadge status={contact.status} />}>
+      <PageHeader
+        title={contact.name}
+        subtitle={contact.job_title ?? 'Contact'}
+        badge={<StatusBadge status={contact.status} />}
+      >
         <Button icon={<Pencil />} onClick={() => setDialog('edit')}>
           Edit
         </Button>
@@ -48,11 +52,16 @@ export function ContactPage() {
                 {
                   label: 'Organization',
                   value: contact.organization_id && (
-                    <Link to={`/organizations/${contact.organization_id}`}>{contact.organization_name}</Link>
+                    <Link to={`/organizations/${contact.organization_id}`}>
+                      {contact.organization_name}
+                    </Link>
                   ),
                 },
                 { label: 'Job title', value: contact.job_title },
-                { label: 'Email', value: contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a> },
+                {
+                  label: 'Email',
+                  value: contact.email && <a href={`mailto:${contact.email}`}>{contact.email}</a>,
+                },
                 { label: 'Phone', value: contact.phone },
               ]}
             />
@@ -81,7 +90,12 @@ export function ContactPage() {
             <Timeline
               items={contact.timeline}
               show="deal"
-              context={{ from: 'contact', contactId: contact.id, contactName: contact.name, deals: contact.deals }}
+              context={{
+                from: 'contact',
+                contactId: contact.id,
+                contactName: contact.name,
+                deals: contact.deals,
+              }}
             />
           </>
         }

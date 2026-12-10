@@ -27,7 +27,9 @@ export function CardContent({ deal }: { deal: DealRow }) {
       {deal.close_date && (
         <div className={styles.cardFoot}>
           <span className={deal.late ? 'late' : undefined}>
-            {open ? `Close ${formatDate(deal.close_date)}` : `Closed ${formatDayMonth(deal.close_date)}`}
+            {open
+              ? `Close ${formatDate(deal.close_date)}`
+              : `Closed ${formatDayMonth(deal.close_date)}`}
           </span>
           {deal.late && <LateBadge />}
         </div>
@@ -46,7 +48,11 @@ export const DealCard = memo(function DealCard({ deal }: { deal: DealRow }) {
 
   if (isDragging) {
     return (
-      <div ref={setNodeRef} className={styles.placeholder} style={{ transform: CSS.Translate.toString(transform), transition }}>
+      <div
+        ref={setNodeRef}
+        className={styles.placeholder}
+        style={{ transform: CSS.Translate.toString(transform), transition }}
+      >
         Drop to move here
       </div>
     );
@@ -59,6 +65,8 @@ export const DealCard = memo(function DealCard({ deal }: { deal: DealRow }) {
       style={{ transform: CSS.Translate.toString(transform), transition }}
       {...attributes}
       {...listeners}
+      role="button"
+      tabIndex={0}
       aria-roledescription="deal card"
       aria-label={`${deal.name}, ${deal.organization_name}, ${formatMoney(deal.value_cents)}`}
       data-deal-id={deal.id}

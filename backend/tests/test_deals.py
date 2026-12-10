@@ -65,7 +65,12 @@ def test_value_must_be_whole_cents_in_range(client, make, value, message):
 def test_value_limits_accepted(client, make):
     org = make.org()
     for value in (0, 100_000_000_000):
-        assert client.post("/api/deals", json={"name": "X", "organization_id": org["id"], "value_cents": value}).status_code == 201
+        assert (
+            client.post(
+                "/api/deals", json={"name": "X", "organization_id": org["id"], "value_cents": value}
+            ).status_code
+            == 201
+        )
 
 
 def test_probability_and_date_checks(client, make):

@@ -34,12 +34,16 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     if is_new:
         seed.reset(engine, clock.today())
 
-    app = FastAPI(title="Accountable")
+    app = FastAPI(
+        title="Accountable",
+        exception_handlers={
+            RequestValidationError: validation_error_handler,
+            ApiValidationError: api_validation_error_handler,
+            ApiError: api_error_handler,
+        },
+    )
     app.state.engine = engine
     app.state.db_path = path
-    app.add_exception_handler(RequestValidationError, validation_error_handler)
-    app.add_exception_handler(ApiValidationError, api_validation_error_handler)
-    app.add_exception_handler(ApiError, api_error_handler)
 
     api = APIRouter(prefix="/api")
 

@@ -28,7 +28,9 @@
 .error {
   background: #fff;
   color: var(--midnight);
-  box-shadow: var(--shadow-lift), inset 0 0 0 2px var(--raspberry);
+  box-shadow:
+    var(--shadow-lift),
+    inset 0 0 0 2px var(--raspberry);
 }
 
 .message {

@@ -34,7 +34,12 @@ def test_expected_cents(case):
 
 def test_usual_probability_for_each_stage():
     assert {s: rules.usual_probability(s) for s in rules.STAGES} == {
-        "new": 10, "qualified": 25, "proposal": 50, "negotiation": 75, "won": 100, "lost": 0,
+        "new": 10,
+        "qualified": 25,
+        "proposal": 50,
+        "negotiation": 75,
+        "won": 100,
+        "lost": 0,
     }
 
 

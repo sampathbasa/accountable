@@ -1,9 +1,9 @@
-from fastapi import APIRouter, Depends, Response
+from fastapi import APIRouter, Response
 from sqlalchemy import insert, update
 from sqlalchemy.engine import Connection
 
 from .. import clock, deletes, positions, queries, rules
-from ..db import activities, contacts, deals, get_conn, organizations, stage_changes
+from ..db import Conn, activities, contacts, deals, organizations, stage_changes
 from ..schemas import MESSAGES, DealCreate, DealMove, DealUpdate, field_error
 
 router = APIRouter(prefix="/deals", tags=["deals"])
@@ -54,12 +54,12 @@ def _reply(conn: Connection, deal_id: int, entered_won: bool) -> dict:
 
 
 @router.get("")
-def list_deals(conn: Connection = Depends(get_conn)) -> list[dict]:
+def list_deals(conn: Conn) -> list[dict]:
     return queries.deal_rows(conn, clock.today())
 
 
 @router.post("", status_code=201)
-def add_deal(body: DealCreate, conn: Connection = Depends(get_conn)) -> dict:
+def add_deal(body: DealCreate, conn: Conn) -> dict:
     values = body.model_dump()
     _check_links(conn, values)
     if values["probability"] is None:
@@ -68,8 +68,8 @@ def add_deal(body: DealCreate, conn: Connection = Depends(get_conn)) -> dict:
         values["close_date"] = clock.today().isoformat()
     now = clock.now_str()
     new_id = conn.execute(
-        insert(deals).values(**values, position=0, created_at=now, updated_at=now)
-    ).inserted_primary_key[0]
+        insert(deals).values(**values, position=0, created_at=now, updated_at=now).returning(deals.c.id)
+    ).scalar_one()
     _write_stage_change(conn, new_id, None, values["stage"])
     positions.put_on_top(conn, new_id, values["stage"])
     reply = _reply(conn, new_id, entered_won=values["stage"] == "won")
@@ -78,7 +78,7 @@ def add_deal(body: DealCreate, conn: Connection = Depends(get_conn)) -> dict:
 
 
 @router.get("/{deal_id}")
-def get_deal(deal_id: int, conn: Connection = Depends(get_conn)) -> dict:
+def get_deal(deal_id: int, conn: Conn) -> dict:
     today = clock.today()
     row = queries.deal_row(conn, deal_id, today)
     linked = queries.activity_list(conn, today, activities.c.deal_id == deal_id)
@@ -88,7 +88,7 @@ def get_deal(deal_id: int, conn: Connection = Depends(get_conn)) -> dict:
 
 
 @router.patch("/{deal_id}")
-def edit_deal(deal_id: int, body: DealUpdate, conn: Connection = Depends(get_conn)) -> dict:
+def edit_deal(deal_id: int, body: DealUpdate, conn: Conn) -> dict:
     deal = queries.get_row(conn, deals, deal_id)
     changes = body.patch()
     _check_links(conn, changes)
@@ -109,7 +109,7 @@ def edit_deal(deal_id: int, body: DealUpdate, conn: Connection = Depends(get_con
 
 
 @router.post("/{deal_id}/move")
-def move_deal(deal_id: int, body: DealMove, conn: Connection = Depends(get_conn)) -> dict:
+def move_deal(deal_id: int, body: DealMove, conn: Conn) -> dict:
     deal = queries.get_row(conn, deals, deal_id)
     old_stage = deal["stage"]
     stage_changed = body.stage != old_stage
@@ -133,12 +133,12 @@ def move_deal(deal_id: int, body: DealMove, conn: Connection = Depends(get_conn)
 
 
 @router.get("/{deal_id}/delete-check")
-def check_delete(deal_id: int, conn: Connection = Depends(get_conn)) -> dict:
+def check_delete(deal_id: int, conn: Conn) -> dict:
     return deletes.deal(conn, deal_id, execute=False)
 
 
 @router.delete("/{deal_id}", status_code=204)
-def delete_deal(deal_id: int, conn: Connection = Depends(get_conn)) -> Response:
+def delete_deal(deal_id: int, conn: Conn) -> Response:
     deletes.deal(conn, deal_id, execute=True)
     conn.commit()
     return Response(status_code=204)

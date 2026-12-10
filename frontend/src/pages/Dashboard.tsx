@@ -50,7 +50,11 @@ export function Dashboard() {
         </div>
       )}
 
-      <ActivityForm open={dialog === 'activity'} onOpenChange={close} context={{ from: 'anywhere' }} />
+      <ActivityForm
+        open={dialog === 'activity'}
+        onOpenChange={close}
+        context={{ from: 'anywhere' }}
+      />
       <DealForm open={dialog === 'deal'} onOpenChange={close} />
     </>
   );

@@ -37,19 +37,34 @@ def test_neither_contact_nor_deal_refused(client, make):
     r = client.patch(f"/api/activities/{note['id']}", json={"contact_id": None})
     assert r.json() == {"errors": {"contact_id": "Choose a contact or a deal"}}
 
-    r = client.post("/api/activities", json={"type": "call", "description": "Hi", "occurred_at": "2026-12-09T10:00:00", "deal_id": 404})
+    r = client.post(
+        "/api/activities",
+        json={"type": "call", "description": "Hi", "occurred_at": "2026-12-09T10:00:00", "deal_id": 404},
+    )
     assert r.json() == {"errors": {"deal_id": "Choose a contact or a deal"}}
 
 
 def test_field_checks(client, make):
     person = make.contact()
     base = {"contact_id": person["id"], "type": "note", "description": "Hi", "occurred_at": "2026-12-09T10:00:00"}
-    assert client.post("/api/activities", json={**base, "description": "  "}).json() == {"errors": {"description": "Describe what happened"}}
-    assert client.post("/api/activities", json={**base, "description": "x" * 5001}).json() == {"errors": {"description": "Describe what happened"}}
-    assert client.post("/api/activities", json={**base, "type": "meeting"}).json() == {"errors": {"type": "Choose note, call or email"}}
-    assert client.post("/api/activities", json={**base, "occurred_at": "yesterday"}).json() == {"errors": {"occurred_at": "Enter when it happened"}}
-    assert client.post("/api/activities", json={**base, "occurred_at": None}).json() == {"errors": {"occurred_at": "Enter when it happened"}}
-    assert client.post("/api/activities", json={**base, "follow_up_date": "12/12/2026"}).json() == {"errors": {"follow_up_date": "Enter a date like 9 Dec 2026"}}
+    assert client.post("/api/activities", json={**base, "description": "  "}).json() == {
+        "errors": {"description": "Describe what happened"}
+    }
+    assert client.post("/api/activities", json={**base, "description": "x" * 5001}).json() == {
+        "errors": {"description": "Describe what happened"}
+    }
+    assert client.post("/api/activities", json={**base, "type": "meeting"}).json() == {
+        "errors": {"type": "Choose note, call or email"}
+    }
+    assert client.post("/api/activities", json={**base, "occurred_at": "yesterday"}).json() == {
+        "errors": {"occurred_at": "Enter when it happened"}
+    }
+    assert client.post("/api/activities", json={**base, "occurred_at": None}).json() == {
+        "errors": {"occurred_at": "Enter when it happened"}
+    }
+    assert client.post("/api/activities", json={**base, "follow_up_date": "12/12/2026"}).json() == {
+        "errors": {"follow_up_date": "Enter a date like 9 Dec 2026"}
+    }
     ok = client.post("/api/activities", json={**base, "occurred_at": "2026-12-09T10:30", "description": "x" * 5000})
     assert ok.status_code == 201 and ok.json()["occurred_at"] == "2026-12-09T10:30:00"
 

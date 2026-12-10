@@ -2,7 +2,7 @@
 
 import re
 from datetime import date, datetime
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Literal
 
 from fastapi import Request
 from fastapi.exceptions import RequestValidationError
@@ -14,41 +14,46 @@ from .rules import MAX_VALUE_CENTS
 DATE_MESSAGE = "Enter a date like 9 Dec 2026"
 EMAIL_MESSAGE = "Enter an email address like name@company.com"
 
+
+def _both(message: str) -> tuple[str, str]:
+    return (message, message)
+
+
 # MESSAGES[record][field] = (first, second). The first is for missing, blank or the wrong
 # type; the second for too long or out of range.
 MESSAGES: dict[str, dict[str, tuple[str, str]]] = {
     "organization": {
         "name": ("Enter a name for the organization", "Keep the name to 200 characters"),
-        "website": ("Keep the website to 200 characters",) * 2,
-        "industry": ("Keep the industry to 100 characters",) * 2,
-        "notes": ("Keep the notes to 5,000 characters",) * 2,
+        "website": _both("Keep the website to 200 characters"),
+        "industry": _both("Keep the industry to 100 characters"),
+        "notes": _both("Keep the notes to 5,000 characters"),
     },
     "contact": {
-        "name": ("Enter a name for the contact",) * 2,
-        "email": (EMAIL_MESSAGE,) * 2,
-        "phone": ("Keep the phone number to 50 characters",) * 2,
-        "job_title": ("Keep the job title to 200 characters",) * 2,
-        "organization_id": ("Choose an organization from the list",) * 2,
-        "status": ("Choose a status",) * 2,
+        "name": _both("Enter a name for the contact"),
+        "email": _both(EMAIL_MESSAGE),
+        "phone": _both("Keep the phone number to 50 characters"),
+        "job_title": _both("Keep the job title to 200 characters"),
+        "organization_id": _both("Choose an organization from the list"),
+        "status": _both("Choose a status"),
     },
     "deal": {
-        "name": ("Enter a name for the deal",) * 2,
-        "organization_id": ("Choose the organization for this deal",) * 2,
-        "main_contact_id": ("Choose a contact from the list",) * 2,
-        "stage": ("Choose a stage",) * 2,
+        "name": _both("Enter a name for the deal"),
+        "organization_id": _both("Choose the organization for this deal"),
+        "main_contact_id": _both("Choose a contact from the list"),
+        "stage": _both("Choose a stage"),
         "value_cents": ("Enter the deal's value in US dollars", "Keep the value to US$1,000,000,000"),
-        "probability": ("Enter a probability from 0 to 100",) * 2,
-        "close_date": (DATE_MESSAGE,) * 2,
-        "index": ("Choose a place in the column",) * 2,
+        "probability": _both("Enter a probability from 0 to 100"),
+        "close_date": _both(DATE_MESSAGE),
+        "index": _both("Choose a place in the column"),
     },
     "activity": {
-        "type": ("Choose note, call or email",) * 2,
-        "contact_id": ("Choose a contact or a deal",) * 2,
-        "deal_id": ("Choose a contact or a deal",) * 2,
-        "description": ("Describe what happened",) * 2,
-        "occurred_at": ("Enter when it happened",) * 2,
-        "follow_up_date": (DATE_MESSAGE,) * 2,
-        "done": ("Choose whether it's done",) * 2,
+        "type": _both("Choose note, call or email"),
+        "contact_id": _both("Choose a contact or a deal"),
+        "deal_id": _both("Choose a contact or a deal"),
+        "description": _both("Describe what happened"),
+        "occurred_at": _both("Enter when it happened"),
+        "follow_up_date": _both(DATE_MESSAGE),
+        "done": _both("Choose whether it's done"),
     },
 }
 
@@ -148,7 +153,7 @@ def _text(max_length: int):
 
 
 def _optional_text(max_length: int):
-    return Annotated[Optional[Annotated[str, Field(max_length=max_length)]], BeforeValidator(_trim)]
+    return Annotated[Annotated[str, Field(max_length=max_length)] | None, BeforeValidator(_trim)]
 
 
 _EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -191,10 +196,10 @@ OptText200 = _optional_text(200)
 OptText50 = _optional_text(50)
 OptText5000 = _optional_text(5000)
 Email = Annotated[OptText200, AfterValidator(_check_email)]
-DateText = Annotated[Optional[str], BeforeValidator(_trim), AfterValidator(_check_date)]
+DateText = Annotated[str | None, BeforeValidator(_trim), AfterValidator(_check_date)]
 DateTimeText = Annotated[str, BeforeValidator(_trim), AfterValidator(_check_datetime)]
 Description = _text(5000)
-Id = Optional[StrictInt]
+Id = StrictInt | None
 Cents = Annotated[StrictInt, Field(ge=0, le=MAX_VALUE_CENTS)]
 Probability = Annotated[StrictInt, Field(ge=0, le=100)]
 Stage = Literal["new", "qualified", "proposal", "negotiation", "won", "lost"]
@@ -222,7 +227,7 @@ class OrganizationCreate(Body):
 
 
 class OrganizationUpdate(Body):
-    name: Name200 = None  # type: ignore[assignment]
+    name: Name200 = None
     website: OptText200 = None
     industry: OptText100 = None
     notes: OptText5000 = None
@@ -238,12 +243,12 @@ class ContactCreate(Body):
 
 
 class ContactUpdate(Body):
-    name: Name200 = None  # type: ignore[assignment]
+    name: Name200 = None
     email: Email = None
     phone: OptText50 = None
     job_title: OptText200 = None
     organization_id: Id = None
-    status: Status = None  # type: ignore[assignment]
+    status: Status = None  # ty: ignore[invalid-assignment]
 
 
 class DealCreate(Body):
@@ -252,17 +257,17 @@ class DealCreate(Body):
     main_contact_id: Id = None
     stage: Stage = "new"
     value_cents: Cents
-    probability: Optional[Probability] = None
+    probability: Probability | None = None
     close_date: DateText = None
 
 
 class DealUpdate(Body):
-    name: Name200 = None  # type: ignore[assignment]
-    organization_id: StrictInt = None  # type: ignore[assignment]
+    name: Name200 = None
+    organization_id: StrictInt = None  # ty: ignore[invalid-assignment]
     main_contact_id: Id = None
-    stage: Stage = None  # type: ignore[assignment]
-    value_cents: Cents = None  # type: ignore[assignment]
-    probability: Probability = None  # type: ignore[assignment]
+    stage: Stage = None  # ty: ignore[invalid-assignment]
+    value_cents: Cents = None  # ty: ignore[invalid-assignment]
+    probability: Probability = None  # ty: ignore[invalid-assignment]
     close_date: DateText = None
 
 
@@ -282,10 +287,10 @@ class ActivityCreate(Body):
 
 
 class ActivityUpdate(Body):
-    type: ActivityType = None  # type: ignore[assignment]
+    type: ActivityType = None  # ty: ignore[invalid-assignment]
     contact_id: Id = None
     deal_id: Id = None
-    description: Description = None  # type: ignore[assignment]
-    occurred_at: DateTimeText = None  # type: ignore[assignment]
+    description: Description = None
+    occurred_at: DateTimeText = None  # ty: ignore[invalid-assignment]
     follow_up_date: DateText = None
-    done: StrictBool = None  # type: ignore[assignment]
+    done: StrictBool = None  # ty: ignore[invalid-assignment]

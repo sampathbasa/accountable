@@ -12,9 +12,12 @@ export interface ActivityInput {
   done: boolean;
 }
 
-export const useAddActivity = () => useChange((body: ActivityInput) => api.post<Activity>('/activities', body));
+export const useAddActivity = () =>
+  useChange((body: ActivityInput) => api.post<Activity>('/activities', body));
 
 export const useEditActivity = () =>
-  useChange(({ id, ...body }: Partial<ActivityInput> & { id: number }) => api.patch<Activity>(`/activities/${id}`, body));
+  useChange(({ id, ...body }: Partial<ActivityInput> & { id: number }) =>
+    api.patch<Activity>(`/activities/${id}`, body),
+  );
 
 export const useDeleteActivity = () => useChange((id: number) => api.delete(`/activities/${id}`));

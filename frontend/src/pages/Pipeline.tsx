@@ -47,12 +47,21 @@ export function Pipeline() {
       {pipeline.isError ? (
         <EmptyState title={pipeline.error.message} />
       ) : board ? (
-        <Board board={board} search={search} today={todayISO()} onAdd={(stage) => setAdding({ stage })} />
+        <Board
+          board={board}
+          search={search}
+          today={todayISO()}
+          onAdd={(stage) => setAdding({ stage })}
+        />
       ) : (
         <EmptyState title="Loading the pipeline" />
       )}
 
-      <DealForm open={adding !== null} onOpenChange={(open) => !open && setAdding(null)} stage={adding?.stage} />
+      <DealForm
+        open={adding !== null}
+        onOpenChange={(open) => !open && setAdding(null)}
+        stage={adding?.stage}
+      />
     </>
   );
 }

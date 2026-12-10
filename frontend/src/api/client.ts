@@ -7,7 +7,12 @@ export class ApiError extends Error {
   errors: Record<string, string>;
   body: unknown;
 
-  constructor(status: number, message: string, errors: Record<string, string> = {}, body: unknown = null) {
+  constructor(
+    status: number,
+    message: string,
+    errors: Record<string, string> = {},
+    body: unknown = null,
+  ) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
@@ -39,12 +44,18 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   }
   if (!response.ok) {
     // The Vite proxy answers 502 or 504 when the backend isn't running.
-    if (response.status === 502 || response.status === 503 || response.status === 504 || data === null) {
+    if (
+      response.status === 502 ||
+      response.status === 503 ||
+      response.status === 504 ||
+      data === null
+    ) {
       throw new ApiError(response.status, NETWORK_MESSAGE);
     }
     const record = data as { message?: string; errors?: Record<string, string> };
     const errors = record.errors ?? {};
-    const message = record.message ?? Object.values(errors)[0] ?? 'Something went wrong. Try again.';
+    const message =
+      record.message ?? Object.values(errors)[0] ?? 'Something went wrong. Try again.';
     throw new ApiError(response.status, message, errors, data);
   }
   return data as T;

@@ -1,16 +1,15 @@
 """GET /pipeline (plan 2.6)."""
 
-from fastapi import APIRouter, Depends
-from sqlalchemy.engine import Connection
+from fastapi import APIRouter
 
 from .. import clock, queries, rules
-from ..db import deals, get_conn
+from ..db import Conn, deals
 
 router = APIRouter(prefix="/pipeline", tags=["pipeline"])
 
 
 @router.get("")
-def get_pipeline(conn: Connection = Depends(get_conn)) -> dict:
+def get_pipeline(conn: Conn) -> dict:
     today = clock.today()
     rows = queries.deal_rows(conn, today, order_by=[deals.c.position, deals.c.id])
     columns = []

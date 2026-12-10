@@ -6,9 +6,14 @@ import { contact, mockApi, org, renderWithProviders } from '../test/utils';
 import { ContactForm } from './ContactForm';
 
 async function setup(handlers: Record<string, unknown> = {}, organizationId?: number) {
-  const calls = mockApi({ 'GET /api/organizations': [org(1, 'Acme'), org(2, 'Bolt')], ...handlers });
+  const calls = mockApi({
+    'GET /api/organizations': [org(1, 'Acme'), org(2, 'Bolt')],
+    ...handlers,
+  });
   const onOpenChange = vi.fn();
-  renderWithProviders(<ContactForm open onOpenChange={onOpenChange} organizationId={organizationId} />);
+  renderWithProviders(
+    <ContactForm open onOpenChange={onOpenChange} organizationId={organizationId} />,
+  );
   await screen.findByRole('button', { name: 'Save' });
   return { calls, onOpenChange };
 }
@@ -26,12 +31,17 @@ describe('ContactForm', () => {
     await userEvent.type(screen.getByLabelText('Email'), 'ada@example');
     await userEvent.type(screen.getByLabelText('Phone'), '1'.repeat(51));
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
-    expect(await screen.findByText('Enter an email address like name@company.com')).toBeInTheDocument();
+    expect(
+      await screen.findByText('Enter an email address like name@company.com'),
+    ).toBeInTheDocument();
     expect(screen.getByText('Keep the phone number to 50 characters')).toBeInTheDocument();
   });
 
   it('fills in the organization and sends the contact', async () => {
-    const { calls, onOpenChange } = await setup({ 'POST /api/contacts': { status: 201, body: contact(5, 'Ada') } }, 2);
+    const { calls, onOpenChange } = await setup(
+      { 'POST /api/contacts': { status: 201, body: contact(5, 'Ada') } },
+      2,
+    );
     expect(await screen.findByRole('option', { name: 'Bolt' })).toBeInTheDocument();
     expect(screen.getByLabelText('Organization')).toHaveValue('2');
     await userEvent.type(screen.getByLabelText(/Name/), 'Ada Moss');
@@ -49,7 +59,12 @@ describe('ContactForm', () => {
   });
 
   it('shows server errors under their fields', async () => {
-    await setup({ 'POST /api/contacts': () => ({ status: 422, body: { errors: { organization_id: 'Choose an organization from the list' } } }) });
+    await setup({
+      'POST /api/contacts': () => ({
+        status: 422,
+        body: { errors: { organization_id: 'Choose an organization from the list' } },
+      }),
+    });
     await userEvent.type(screen.getByLabelText(/Name/), 'Ada');
     await userEvent.click(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Choose an organization from the list')).toBeInTheDocument();

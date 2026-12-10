@@ -15,7 +15,9 @@
 
 .stage[aria-pressed='true'] {
   cursor: default;
-  box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--midnight);
+  box-shadow:
+    0 0 0 2px #fff,
+    0 0 0 4px var(--midnight);
 }
 
 .stage:disabled {
