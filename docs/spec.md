@@ -14,7 +14,7 @@ Accountable is a business management system: a sales CRM that will grow into a f
 
 It has five sections: a dashboard of how sales are going, organizations, contacts, deals, and a pipeline board of the deals by stage. It works with four kinds of record (organizations, contacts, deals and activities) and keeps a history of each deal's stage changes. No other systems are involved.
 
-**Not in Accountable yet:** sign-in, user accounts or several users sharing the data; an owner on each record or a record of who did what; use from anywhere other than the computer it runs on; a dark mode or a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
+**Not in Accountable yet:** sign-in, user accounts or several users sharing the data; an owner on each record or a record of who did what; use from anywhere other than the computer it runs on; following the device's own dark mode setting; a layout for phones; AI features; email, calendar or phone integrations; currencies other than US dollars; reports beyond the dashboard; tags or custom fields; changing the pipeline stages; importing or exporting data.
 
 ## Decisions
 
@@ -62,6 +62,21 @@ These decisions shape the requirements and design below. Each says what was chos
     - **Decision:** the activity stays on the other organization's deal, with no contact. That deal's history stays complete, and it matches the rule for deleting a contact. The delete dialog says how many activities stay (R4.1).
     - **Turned down:** deleting every activity linked to the organization's contacts, which removes history from a deal that's being kept.
 
+14. **Where the dark mode toggle sits.** The toggle has to be on every page.
+    - **Decision:** a small icon button at the bottom of the sidebar, which is on every page. It names the mode it switches to (R13.1).
+    - **Turned down:** the top of the sidebar, between the logo and the menu, and the title row of each page, which would change every page's header and crowd the pipeline's.
+
+15. **Where the choice is remembered.** R1.4 keeps data in the database, but the mode is a setting of the screen, not business data.
+    - **Decision:** the browser's localStorage (R13.2). It needs no backend change, `npm run seed` doesn't reset it, and the page can open in the right mode from the first paint.
+    - **Turned down:** the backend database, which needs a settings table and an API route, is wiped by a reseed, and shows light mode until the setting arrives. Keeping it in both places was turned down as the most work for no gain on one computer.
+
+16. **Midnight disappears in dark mode.** The brand's dark surfaces are a `#04232E` page and black panels. Midnight `#073B4C` is close to both, and light mode uses it for the Won stage, primary buttons, the active filter and messages.
+    - **Decision:** in dark mode these become Sea Mist `#CDD8DB`, the brand's ink on dark backgrounds, with Midnight text. Won stays the neutral closed stage and stands apart from the four open stage colors. Lost moves to a darker grey, `#5F7680`, so Won and Lost don't look alike. White text is used on it, since Sea Mist on that grey is only 3.29:1.
+    - **Turned down:** Sea Green primary buttons, which would look like the New stage.
+
+17. **Small colored text on dark surfaces.** The darker shades in section 2.1 are made for white and the light page. On the dark page, Cerulean `#118AB2` is 4.13:1 and Raspberry `#EF476F` is 4.51:1, and the brand asks for lighter shades of Sea Green and Marigold on dark backgrounds.
+    - **Decision:** dark mode uses a lighter shade of each of the five colors for text and small shapes (section 2.1). Large shapes such as chart series, stage blocks and the logo ring keep the brand colors in both modes.
+
 ---
 
 ## 1. Requirements
@@ -71,7 +86,7 @@ Each requirement has an ID so plans, code and tests can refer to it.
 ### 1.1 Who and where
 
 - **R1.1** One salesperson uses the app in Google Chrome on their own computer.
-- **R1.2** Screens are designed for 1440×900 and work down to 1280×800. Light mode only.
+- **R1.2** Screens are designed for 1440×900 and work down to 1280×800. Light mode is the default, with a dark mode the user can switch to (section 1.8).
 - **R1.3** The app needs no internet connection once it's set up (decision 2).
 - **R1.4** Every change is saved as it's made, with no Save-all button. Changes survive a refresh and a restart.
 - **R1.5** Every screen loads and responds within half a second with 100 organizations, 300 contacts, 200 deals and 1,000 activities.
@@ -239,6 +254,17 @@ Every delete opens a dialog first. It names the record, says what else will be d
 - **R12.6** Dates are worked out from the day the seed runs, so the data always looks current. The random choices use a fixed seed, so the same day always gives the same data.
 - **R12.7** Names of people and companies are made up and don't belong to real businesses.
 
+### 1.8 Light and dark mode
+
+- **R13.1 Toggle.** A button at the bottom of the sidebar switches between light and dark mode on every page (decision 14). In light mode it shows a moon and says "Dark mode". In dark mode it shows a sun and says "Light mode". It can be reached and pressed with the keyboard, and shows the focus ring like any other button.
+- **R13.2 Remembered.** The choice is kept in the browser's localStorage under `accountable-mode`, as `light` or `dark` (decision 15). A missing or unknown value means light mode. `npm run seed` and restarting the app don't change it. If localStorage can't be read or written, the app opens in light mode and the toggle still works until the page is reloaded.
+- **R13.3 No flash.** A reload or a new tab opens in the saved mode from the first paint, with no flash of the other mode.
+- **R13.4 In place.** Switching changes the whole screen at once, with no reload. The page, its search, sort and filters, any open dialog or form, and what's been typed into it stay as they were.
+- **R13.5 Everywhere.** Dark mode covers every section and record page, tables, forms, dialogs, menus, messages, the charts and their tooltips, and the board while a card is dragged. Controls drawn by the browser, such as scrollbars, date pickers and checkboxes, follow the mode too.
+- **R13.6 Contrast.** Dark mode follows the same rule as light mode: text is at least 4.5:1 against what it sits on. Section 2.1 gives the ratios.
+- **R13.7 Light mode unchanged.** Light mode looks exactly as it did before dark mode was added, apart from the toggle.
+- **R13.8** The app doesn't follow the device's own dark mode setting. It always starts in light mode until the user picks dark.
+
 ---
 
 ## 2. Design
@@ -253,48 +279,62 @@ Every delete opens a dialog first. It names the record, says what else will be d
 
 **Colors**
 
-| Use | Color |
-|---|---|
-| Page background | `#F0F4F5` |
-| Panels and dialogs | White, 18px rounded corners, no outline, a soft shadow (`0 1px 3px rgba(7,59,76,0.08)`) |
-| Cards and column headers | 14px rounded corners |
-| Text | Midnight `#073B4C` |
-| Secondary text | Midnight at 65% |
-| Primary button | Midnight `#073B4C`, white text, fully rounded |
-| Secondary button | White, Midnight text, fully rounded |
-| Danger button (Delete) | Raspberry dark `#C63A5C`, white text |
-| Links and focus rings | Cerulean dark `#0E789A` |
-| Late and overdue | Raspberry dark `#C63A5C` text, Raspberry `#EF476F` at 12% behind badges and date tiles |
-| Sidebar | A white panel that floats 16px from the page edges. Menu text in Midnight at 65%. The current page is a Sea Green block with Midnight text |
-| Logo | A ring in the four open stage colors, with "Accountable" beside it |
+Each color is a token, defined once per mode (section 2.5). Light mode is the default. Dark mode follows the brand's dark surfaces: a `#04232E` page, black panels and Sea Mist `#CDD8DB` ink.
 
-Darker shades for small text on white or the page background, each at least 4.5:1:
-
-| Brand color | For text and small shapes |
-|---|---|
-| Sea Green `#06D6A0` | `#037E5E` |
-| Marigold `#FFC145` | `#8C6A25` |
-| Coral `#F78C6B` | `#A35C46` |
-| Cerulean `#118AB2` | `#0E789A` |
-| Raspberry `#EF476F` | `#C63A5C` |
-
-**Stage colors** (decision 12)
-
-| Stage | Color | Badge |
+| Use | Light mode | Dark mode |
 |---|---|---|
-| New | Sea Green | Sea Green at 20%, `#037E5E` text |
-| Qualified | Marigold | Marigold at 25%, `#8C6A25` text |
-| Proposal | Coral | Coral at 20%, `#A35C46` text |
-| Negotiation | Cerulean | Cerulean at 15%, `#0E789A` text |
-| Won | Midnight | Midnight, white text |
-| Lost | Grey `#9DB0B6` | Grey at 25%, Midnight text |
+| Page background | `#F0F4F5` | `#04232E` |
+| Panels and dialogs | White, 18px rounded corners, no outline, a soft shadow (`0 1px 3px rgba(7,59,76,0.08)`) | Black, the same corners, no outline, shadow `0 1px 3px rgba(0,0,0,0.4)` |
+| Cards and column headers | 14px rounded corners | The same |
+| Text | Midnight `#073B4C` | Sea Mist `#CDD8DB` (11.24:1 on the page, 14.44:1 on panels) |
+| Secondary text | Midnight at 65% | Sea Mist at 65% (5.51:1 on the page, 6.14:1 on panels) |
+| Primary button | Midnight `#073B4C`, white text, fully rounded | Sea Mist, Midnight text (8.30:1) (decision 16) |
+| Secondary button | White, Midnight text, fully rounded | Sea Mist at 12%, Sea Mist text (8.42:1 or more) |
+| Danger button (Delete) | Raspberry dark `#C63A5C`, white text | The same (5.05:1) |
+| Active filter tab | Midnight, white text | Sea Mist, Midnight text |
+| Links and focus rings | Cerulean dark `#0E789A` | Cerulean light `#5CB8D8` (7.24:1 on the page) |
+| Late and overdue | Raspberry dark `#C63A5C` text, Raspberry `#EF476F` at 12% behind badges and date tiles | Raspberry light `#F47D99` text, Raspberry at 20% behind badges and date tiles (5.37:1 or more) |
+| Table row hover | `#F0F4F5` | `#04232E` |
+| Form fields | White, outlined in Midnight at 18% | Black, outlined in Sea Mist at 25% |
+| Menus | White | Black |
+| Dialog backdrop | Midnight at 35% | Black at 60% |
+| Messages | Midnight, white text. Errors are white with Midnight text and a Raspberry ring | Sea Mist, Midnight text. Errors are black with Sea Mist text and a Raspberry ring |
+| Pipeline columns and cards | Columns white at 70% over the page, white cards | Columns black at 40% over the page, black cards |
+| Lifted card and drop outline | Shadow `0 12px 28px rgba(7,59,76,0.18)`, dashed outline in Midnight at 25% | Shadow `0 12px 28px rgba(0,0,0,0.6)`, dashed outline in Sea Mist at 30% |
+| Sidebar | A white panel that floats 16px from the page edges. Menu text in Midnight at 65%. The current page is a Sea Green block with Midnight text | A black panel in the same place. Menu text in Sea Mist at 65%. The current page is the same Sea Green block with Midnight text |
+| Logo | A ring in the four open stage colors, with "Accountable" beside it | The same ring, with "Accountable" in Sea Mist |
+| Mode toggle (R13.1) | At the bottom of the sidebar, styled like the menu items: a moon and "Dark mode" | The same place and style: a sun and "Light mode" |
 
-**Contact status badges:** Lead in Marigold, Qualified in Cerulean, Customer in Sea Green, using the badge shades above.
+Shades for small text and small shapes (decision 17). In light mode they're darker, for white and the light page. In dark mode they're lighter, for black and the dark page. Each is at least 4.5:1 on its mode's page background, which is the harder of the two surfaces:
 
-**Solid stage blocks:** the ribbon, the funnel and the pipeline's column headers are filled with the stage color. Text on New, Qualified, Proposal and Lost is Midnight. Negotiation blocks use the darker Cerulean `#0E789A` with white text, and Won blocks are Midnight with white text, so all text keeps at least 4.5:1.
+| Brand color | Light mode | Dark mode |
+|---|---|---|
+| Sea Green `#06D6A0` | `#037E5E` | `#5CE5BF` (10.44:1) |
+| Marigold `#FFC145` | `#8C6A25` | `#FFD47F` (11.65:1) |
+| Coral `#F78C6B` | `#A35C46` | `#F9A68C` (8.45:1) |
+| Cerulean `#118AB2` | `#0E789A` | `#5CB8D8` (7.24:1) |
+| Raspberry `#EF476F` | `#C63A5C` | `#F47D99` (6.41:1) |
 
-**Charts:** revenue won line in Sea Green with a light Sea Green fill under it (the one gradient on the dashboard). Won bars in Sea Green, lost bars in grey. The funnel is drawn as a funnel: one band per stage from New to Won, each wider at the top than the bottom, with its value, deal count and percentage carried on beside it. Gridlines in Midnight at 8%. Axis labels in JetBrains Mono, 12px.
+**Stage colors** (decisions 12 and 16)
 
+| Stage | Color | Badge, light mode | Color, dark mode | Badge, dark mode |
+|---|---|---|---|---|
+| New | Sea Green | Sea Green at 20%, `#037E5E` text | Sea Green | Sea Green at 20%, `#5CE5BF` text (6.73:1) |
+| Qualified | Marigold | Marigold at 25%, `#8C6A25` text | Marigold | Marigold at 25%, `#FFD47F` text (6.53:1) |
+| Proposal | Coral | Coral at 20%, `#A35C46` text | Coral | Coral at 20%, `#F9A68C` text (6.11:1) |
+| Negotiation | Cerulean | Cerulean at 15%, `#0E789A` text | Cerulean | Cerulean at 25%, `#5CB8D8` text (5.20:1) |
+| Won | Midnight | Midnight, white text | Sea Mist `#CDD8DB` | Sea Mist, Midnight text (8.30:1) |
+| Lost | Grey `#9DB0B6` | Grey at 25%, Midnight text | Dark grey `#5F7680` | Dark grey at 35%, Sea Mist text (7.56:1) |
+
+The dark mode badge ratios are measured over the page background. Over black panels and cards, they're higher.
+
+**Contact status badges:** Lead in Marigold, Qualified in Cerulean, Customer in Sea Green, using the badge shades above for the mode.
+
+**Solid stage blocks:** the ribbon, the funnel and the pipeline's column headers are filled with the stage color. Text on New, Qualified and Proposal is Midnight in both modes (6.40:1 or more). Negotiation blocks use the darker Cerulean `#0E789A` with white text (5.03:1) in both modes. In light mode, Won blocks are Midnight with white text and Lost blocks are grey with Midnight text (5.36:1). In dark mode, Won blocks are Sea Mist with Midnight text (8.30:1), and Lost blocks are dark grey `#5F7680` with white text (4.78:1). All text keeps at least 4.5:1.
+
+**Charts:** revenue won line in Sea Green with a light Sea Green fill under it (the one gradient on the dashboard), in both modes. Won bars in Sea Green, lost bars in the mode's Lost grey. The funnel is drawn as a funnel: one band per stage from New to Won, each wider at the top than the bottom, with its value, deal count and percentage carried on beside it. The funnel's bands use the mode's stage colors, and the lines between them are the panel color. Gridlines in the text color at 8% in light mode and 10% in dark mode. Axis labels in JetBrains Mono, 12px, in secondary text. The marker for this month on the revenue line is in the text color. Chart tooltips use the mode's panel, text and shadow.
+
+**Icons in recent activity and timelines:** the small round icon behind a stage change is Sea Green for a move to Won, the mode's Lost grey at 35% for a move to Lost, and Marigold at 30% for any other move. In light mode that grey is `#9DB0B6`, as today, and in dark mode it's `#5F7680`.
 **Avoid:** borders along one edge of a panel, a line across the top of the page, and gradients beyond the one under the revenue line.
 
 ### 2.2 Words
@@ -308,9 +348,9 @@ Darker shades for small text on white or the page background, each at least 4.5:
 
 ### 2.3 Layout
 
-- A sidebar on the left, 224px wide, as a white panel 16px in from the page edges: the logo and tagline, then Dashboard, Pipeline, Deals, Contacts, Organizations, each with an icon.
+- A sidebar on the left, 224px wide, as a panel 16px in from the page edges: the logo and tagline, then Dashboard, Pipeline, Deals, Contacts, Organizations, each with an icon. The mode toggle (R13.1) sits at the bottom of the sidebar, apart from the menu.
 - The main area has the page title and its main buttons on one row, then the content, with 24px between panels.
-- Tables sit in a white panel. Rows are 48px high, with a hover shade of `#F0F4F5`.
+- Tables sit in a panel. Rows are 48px high, with the mode's hover shade (section 2.1).
 - Record pages have two columns: details on the left (360px), and linked records and the timeline on the right.
 - Forms open in a dialog 520px wide. Required fields are marked "Required". Errors show under the field.
 - Messages after an action (saved, deleted, move refused, the offer in R3.9) appear at the bottom right for 4 seconds, or 10 seconds for R3.9.
@@ -327,7 +367,7 @@ Darker shades for small text on white or the page background, each at least 4.5:
 - Six columns: the four open ones share the width equally, and Won and Lost are a little narrower, so all six fit at 1280px. Below that, the board scrolls sideways.
 - Each column starts with a solid stage-colored header block. It shows the stage name, the card count, the total value in large JetBrains Mono, and the expected revenue. Won and Lost say "Last 90 days" instead.
 - Open columns have an Add deal button straight under the header. Won and Lost end with a note linking to older deals in Deals.
-- Cards are white, with the value and a probability pill in the stage's badge colors on the first line, then the deal name, the organization and the close date.
+- Cards are the panel color, white or black by mode, with the value and a probability pill in the stage's badge colors on the first line, then the deal name, the organization and the close date.
 - While dragging, the card tilts slightly and lifts with a deeper shadow, and a dashed outline shows where it will drop.
 
 ### 2.4 Architecture
@@ -343,6 +383,7 @@ Browser ── React app (Vite dev server, port 5173)
 ```
 
 - The frontend calls only the backend's JSON API. Vite proxies `/api` to the backend, so the browser sees one address.
+- The mode lives only in the browser (decision 15). A small script in `index.html` reads `accountable-mode` from localStorage and sets `data-mode="dark"` on the `html` element before the app's code and styles load, so the first paint is already in the right mode (R13.3). It also sets the CSS `color-scheme`, so the browser draws its own controls in the same mode (R13.5). The toggle changes the attribute and the stored value. The backend knows nothing about the mode.
 - The backend keeps all the rules in section 1.4 and 1.5. The frontend repeats the field checks for quick feedback, but the backend decides.
 - `data/` is git-ignored. Tests set `ACCOUNTABLE_DB` to a file of their own and use other ports.
 
@@ -364,7 +405,7 @@ Browser ── React app (Vite dev server, port 5173)
 | Backend | FastAPI, Pydantic, SQLAlchemy Core, uvicorn |
 | Tests | Vitest with Testing Library, pytest with FastAPI's TestClient, Playwright Test |
 
-All of these are popular and maintained, as `docs/TECH_STACK.md` asks. Styling uses CSS Modules with the colors and sizes in section 2.1 as CSS variables.
+All of these are popular and maintained, as `docs/TECH_STACK.md` asks. Styling uses CSS Modules with the colors and sizes in section 2.1 as CSS variables. Every color is defined once, in `styles/tokens.css`: the light values on `:root` and the dark values under `[data-mode="dark"]`. Components, stage colors, charts and the logo use only these variables, with no color values of their own. Dark mode needs no new library.
 
 ### 2.6 Database
 
@@ -423,8 +464,8 @@ frontend/src/
   api/                    one file per resource, typed fetch calls, TanStack Query hooks
   components/             Sidebar, DataTable, Dialog, ConfirmDelete, Badge, Money, Timeline, ActivityForm
   pages/                  Dashboard, Organizations, OrganizationPage, Contacts, ContactPage, Deals, DealPage, Pipeline
-  lib/                    money and date formatting, stage colors and probabilities, late and overdue rules
-  styles/                 brand variables and global styles
+  lib/                    money and date formatting, stage colors and probabilities, late and overdue rules, reading and saving the mode
+  styles/                 brand variables for both modes and global styles
 ```
 
 - `lib/` holds the rules the screens repeat (late, overdue, formatting), with unit tests.
@@ -447,17 +488,17 @@ backend/
 ### 2.10 Testing
 
 - **Backend (pytest):** every rule in 1.4 and 1.5, each API route's success and failure cases, the dashboard figures against a small known dataset, and the seed's counts and dates.
-- **Frontend (Vitest):** formatting, late and overdue rules, table search and sort, forms' checks, and the delete dialog's wording.
-- **End to end (Playwright with installed Chrome):** start on a freshly seeded test database and walk through every section and action: add, search, sort, edit and delete in each table; the delete rules, including the blocked cases; drag a card between and within columns and refresh; log a follow-up and see it on the dashboard; mark a deal won and see the dashboard change. Each test fails if the browser console shows an error, unless the test lists that message as expected, for example after a refused move.
+- **Frontend (Vitest):** formatting, late and overdue rules, table search and sort, forms' checks, the delete dialog's wording, the mode toggle and how the mode is read and saved, including a missing or unknown value and a localStorage that fails, and the contrast of every text color pair in section 2.1 in both modes.
+- **End to end (Playwright with installed Chrome):** start on a freshly seeded test database and walk through every section and action: add, search, sort, edit and delete in each table; the delete rules, including the blocked cases; drag a card between and within columns and refresh; log a follow-up and see it on the dashboard; mark a deal won and see the dashboard change; switch to dark mode, reload and see it kept, then switch back and reload. A screenshot test saves the dashboard and the pipeline in both modes. Each test fails if the browser console shows an error, unless the test lists that message as expected, for example after a refused move.
 - **Where tests run:** the backend tests use a temporary database each. The end-to-end tests use `data/e2e.db`, the backend on port 8001 and the frontend on port 5174, so they can run beside `npm run dev`. The performance test (R1.5) runs against a production build on port 5175, since React's development mode measures the tooling rather than the app.
 
 ### 2.11 Sign-off
 
-Passing tests is necessary but isn't enough. Before a change is called done, someone uses the app in Chrome as a salesperson would, through every section and action above, checks each screen by eye against this spec and the chosen mockup, and sees no console errors.
+Passing tests is necessary but isn't enough. Before a change is called done, someone uses the app in Chrome as a salesperson would, through every section and action above, checks each screen by eye against this spec and the chosen mockup, and sees no console errors. That walk-through is done in light mode and again in dark mode, with dialogs, menus, messages, chart tooltips and a dragged card checked in both.
 
 ### 2.12 Chosen mockup
 
-On 2026-12-09 the user chose direction 2, "Stage colors", from the three in `docs/mockups/`. Its screenshots, `docs/mockups/2-stage-colors/dashboard.png` and `pipeline.png`, are the reference for how the dashboard and the pipeline should look. Sections 2.1 and 2.3 have been updated to match it.
+On 2026-12-09 the user chose direction 2, "Stage colors", from the three in `docs/mockups/`. Its screenshots, `docs/mockups/2-stage-colors/dashboard.png` and `pipeline.png`, are the reference for how the dashboard and the pipeline should look. Sections 2.1 and 2.3 have been updated to match it. The mockup is light mode only. Dark mode has no mockup; section 2.1 and the brand skill's dark surfaces define how it looks.
 
 **Why:** the stage colors make the pipeline easy to read at a glance. Each stage has one color, and it's the same on the dashboard's band of blocks, in the funnel and in the board's column headers. A salesperson can see where the value sits without reading the labels.
 
