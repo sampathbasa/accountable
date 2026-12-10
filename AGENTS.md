@@ -17,4 +17,5 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `npm run check` runs every check and fails if any fails: gitleaks, Prettier, ESLint and tsc for the frontend, ruff format, ruff check and ty for the backend, then the tests with at least 80% unit test coverage, including the end-to-end tests. Run it before you say a change is done.
 - `npm run check:quick` is the same without the end-to-end tests, for quick feedback while you work.
 - `npm run format` fixes the formatting of the frontend and the backend.
+- CI (`.github/workflows/ci.yml`) runs on every push to any branch: gitleaks over every branch's history first, then `npm run check` with the runner's Google Chrome. When it fails, the Playwright report is uploaded as an artifact.
 - Fix what the checks find. Don't loosen a rule, a limit or a setting, or add an ignore comment, without asking the user first.

@@ -31,7 +31,7 @@ Then:
 - **Phase 5, frontend foundation: done.** Tokens, layout, `lib/`, API client and hooks, and the shared components.
 - **Phase 6, pipeline board: done.** Drag and drop with the mouse and the keyboard, instant totals, one-at-a-time moves with reload on refusal, and the customer offer.
 - **Phase 7, tables, record pages and timelines: done.**
-- **Phase 8, dashboard: done.** Screenshots at 1440Ã—900 and 1280Ã—800 are saved by `e2e/screenshots.spec.ts` in `test-results/screenshots/`.
+- **Phase 8, dashboard: done.** Screenshots at 1440Ãƒâ€”900 and 1280Ãƒâ€”800 are saved by `e2e/screenshots.spec.ts` in `test-results/screenshots/`.
 - **Phase 9, sign-off: to do.** A person uses the app in Chrome through every section and action, checks each screen against the plan and the mockups, and notes here what was checked.
 
 Tests: 136 backend, 115 frontend unit, and 26 end-to-end.
@@ -79,3 +79,9 @@ After the fixes: 136 backend tests passed, including the original performance te
 - Fixes for what the checks found: the seed's `build` split into one function per kind of record (the same data comes out), the forms' default values moved into their own functions, state adjusted during render instead of in effects in `DataTable` and `Timeline`, `useWatch` instead of `watch`, the row menu without `autoFocus` (Radix moves focus itself, tested in `RowMenu.test.tsx`), routes take `Conn = Annotated[Connection, Depends(get_conn)]`, and typed seed rows. The update models' deliberate `None` defaults keep their ignore comments, now in ty's form.
 - Tests: 136 backend, 318 frontend unit (45 files), and 26 end-to-end.
 - Last full `npm run check`: every step passed except `e2e/performance.spec.ts`, where Contacts took 518 ms against 500 ms. That is the latency item left for later (review finding 1).
+
+## CI
+
+- `.github/workflows/ci.yml` has one job, `check`, on every push to any branch, with no secrets. It checks out every branch's full history, downloads gitleaks 8.30.1 (checked against its published checksum) and scans the history before installing anything else. Then it sets up Node 26 and uv (`astral-sh/setup-uv@v10.4.2`, the latest release, since it has no major version tags; it installs the latest uv), runs `npm ci` and `npm run check`. The end-to-end tests use the Google Chrome already on the runner.
+- On CI, Playwright also writes an HTML report. When the run fails, `playwright-report/` and `test-results/` (with traces of failed tests) are uploaded as the `playwright-report` artifact.
+- Not yet run on GitHub. Expect `e2e/performance.spec.ts` to fail there until the latency item is fixed, since it already misses its limit by a few milliseconds locally.
