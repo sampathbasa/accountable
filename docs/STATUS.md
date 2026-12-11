@@ -116,3 +116,7 @@ Harness improvements at Deploy (`docs/IMPROVE.md`), for mistakes that had happen
 - Text written through PowerShell strings came out wrong: the MVP left a backspace in a path and garbled "×" in this file (both repaired now), and this change lost `${...}` and had to write "×" specially. `AGENTS.md` now says to write files with the file tools or a Node script.
 - The sign-off by a person was still to do when the MVP and this change reached review. The review's plan pass in `docs/REVIEW.md` now reports by-hand checks that aren't recorded as done.
 - `docs/IMPROVE.md` now reads the earlier changes' history and has this kind of note written in `docs/STATUS.md`.
+
+## Ideas for later
+
+- Pipeline: the user didn't like the transition effect when a card is moved from one stage to another.
