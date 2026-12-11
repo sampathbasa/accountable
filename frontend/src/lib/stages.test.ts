@@ -20,23 +20,14 @@ describe('stages', () => {
     expect(STAGES.map((s) => USUAL_PROBABILITY[s])).toEqual([10, 25, 50, 75, 100, 0]);
   });
 
-  it('use the brand colors', () => {
-    expect(STAGES.map((s) => STAGE_COLORS[s].solid)).toEqual([
-      '#06D6A0',
-      '#FFC145',
-      '#F78C6B',
-      '#0E789A',
-      '#073B4C',
-      '#9DB0B6',
-    ]);
-    expect(STAGES.map((s) => STAGE_COLORS[s].badgeText)).toEqual([
-      '#037E5E',
-      '#8C6A25',
-      '#A35C46',
-      '#0E789A',
-      '#FFFFFF',
-      '#073B4C',
-    ]);
-    expect(STAGE_COLORS.negotiation.solidText).toBe('#FFFFFF');
+  it('each use their own color tokens, so they follow the mode', () => {
+    for (const stage of STAGES) {
+      expect(STAGE_COLORS[stage]).toEqual({
+        solid: `var(--stage-${stage}-solid)`,
+        solidText: `var(--stage-${stage}-solid-text)`,
+        badge: `var(--stage-${stage}-badge)`,
+        badgeText: `var(--stage-${stage}-badge-text)`,
+      });
+    }
   });
 });

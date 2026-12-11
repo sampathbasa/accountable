@@ -24,8 +24,8 @@
 
 .active,
 .active:hover {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--tab-active-bg);
+  color: var(--tab-active-text);
 }
 
 .count {

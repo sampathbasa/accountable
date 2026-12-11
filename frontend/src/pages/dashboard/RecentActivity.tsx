@@ -21,18 +21,18 @@ function Icon({ item }: { item: TimelineItem }) {
   const to = item.stage_change.to_stage;
   if (to === 'won')
     return (
-      <span className={styles.recentIcon} style={{ background: '#06D6A0' }}>
+      <span className={`${styles.recentIcon} ${styles.recentWon}`}>
         <Check size={16} />
       </span>
     );
   if (to === 'lost')
     return (
-      <span className={styles.recentIcon} style={{ background: 'rgba(157, 176, 182, 0.35)' }}>
+      <span className={`${styles.recentIcon} ${styles.recentLost}`}>
         <X size={16} />
       </span>
     );
   return (
-    <span className={styles.recentIcon} style={{ background: 'rgba(255, 193, 69, 0.3)' }}>
+    <span className={`${styles.recentIcon} ${styles.recentMove}`}>
       <ArrowRight size={16} />
     </span>
   );

@@ -312,7 +312,7 @@
   width: 18px;
   height: 18px;
   margin-top: 4px;
-  accent-color: var(--midnight);
+  accent-color: var(--accent);
   cursor: pointer;
 }
 
@@ -324,4 +324,17 @@
   height: 32px;
   border-radius: 50%;
   background: var(--page);
+}
+
+.recentWon {
+  background: var(--icon-won-bg);
+  color: var(--icon-won-text);
+}
+
+.recentLost {
+  background: var(--icon-lost-bg);
+}
+
+.recentMove {
+  background: var(--icon-move-bg);
 }

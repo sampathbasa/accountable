@@ -14,11 +14,19 @@ import { formatMonth } from '../../lib/dates';
 import { formatMoney, formatMoneyShort } from '../../lib/money';
 import styles from './Dashboard.module.css';
 
-const GREEN = '#06D6A0';
+const GREEN = 'var(--chart-won)';
 export const AXIS_TICK = {
   fontFamily: 'JetBrains Mono',
   fontSize: 12,
-  fill: 'rgba(7, 59, 76, 0.65)',
+  fill: 'var(--text-secondary)',
+};
+
+/** Recharts draws its tooltip box with inline styles, so the mode's colors are passed in. */
+export const TOOLTIP_STYLE = {
+  backgroundColor: 'var(--panel)',
+  border: 'var(--tooltip-border)',
+  boxShadow: 'var(--tooltip-shadow)',
+  color: 'var(--text)',
 };
 
 interface Point {
@@ -64,7 +72,7 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
           x={Number(x) + (index === last ? 6 : 0)}
           y={Number(y) - 10}
           textAnchor={index === last ? 'end' : 'middle'}
-          style={{ ...AXIS_TICK, fill: '#073B4C', fontWeight: 500 }}
+          style={{ ...AXIS_TICK, fill: 'var(--text)', fontWeight: 500 }}
         >
           {text}
         </text>
@@ -92,7 +100,7 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
                 <stop offset="100%" stopColor={GREEN} stopOpacity={0} />
               </linearGradient>
             </defs>
-            <CartesianGrid vertical={false} stroke="rgba(7, 59, 76, 0.08)" />
+            <CartesianGrid vertical={false} stroke="var(--gridline)" />
             <XAxis dataKey="label" tick={AXIS_TICK} tickLine={false} axisLine={false} />
             <YAxis
               tick={AXIS_TICK}
@@ -101,7 +109,12 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
               width={64}
               tickFormatter={(v: number) => formatMoneyShort(v)}
             />
-            <Tooltip formatter={(v) => formatMoney(Number(v))} labelStyle={{ fontWeight: 600 }} />
+            <Tooltip
+              formatter={(v) => formatMoney(Number(v))}
+              labelStyle={{ fontWeight: 600 }}
+              contentStyle={TOOLTIP_STYLE}
+              cursor={{ stroke: 'var(--chart-cursor-line)' }}
+            />
             <Area
               type="linear"
               dataKey="solid"
@@ -110,6 +123,7 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
               strokeWidth={2.5}
               fill="url(#revenueFill)"
               dot={{ r: 3, fill: GREEN, strokeWidth: 0 }}
+              activeDot={{ stroke: 'var(--panel)' }}
               label={label('solid')}
               connectNulls={false}
               isAnimationActive={false}
@@ -124,7 +138,13 @@ export function RevenueChart({ months }: { months: Dashboard['months'] }) {
               fill="none"
               dot={(props: { cx?: number; cy?: number; index?: number }) =>
                 props.index === last && props.cx !== undefined && props.cy !== undefined ? (
-                  <circle key="so-far" cx={props.cx} cy={props.cy} r={4.5} fill="#073B4C" />
+                  <circle
+                    key="so-far"
+                    cx={props.cx}
+                    cy={props.cy}
+                    r={4.5}
+                    fill="var(--chart-marker)"
+                  />
                 ) : (
                   <g key={`d${props.index}`} />
                 )

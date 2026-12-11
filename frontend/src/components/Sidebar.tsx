@@ -2,6 +2,7 @@ import { Building2, Columns3, DollarSign, LayoutDashboard, Users } from 'lucide-
 import { NavLink } from 'react-router';
 
 import { Logo } from './Logo';
+import { ModeToggle } from './ModeToggle';
 import styles from './Sidebar.module.css';
 
 const LINKS = [
@@ -33,6 +34,7 @@ export function Sidebar() {
           ))}
         </ul>
       </nav>
+      <ModeToggle />
     </aside>
   );
 }

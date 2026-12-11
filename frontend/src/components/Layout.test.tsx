@@ -51,4 +51,11 @@ describe('Layout', () => {
     renderAt('/');
     expect(nav().getByRole('link', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'page');
   });
+
+  it('has the mode toggle in the sidebar', () => {
+    renderAt('/');
+    expect(
+      within(screen.getByRole('complementary')).getByRole('button', { name: 'Dark mode' }),
+    ).toBeInTheDocument();
+  });
 });

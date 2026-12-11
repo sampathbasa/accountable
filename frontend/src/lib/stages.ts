@@ -1,4 +1,4 @@
-// Stage data (plan 2.3.3) and colors (plan 2.5.2).
+// Stage data (docs/changes/mvp/plan.md 2.3.3) and colors (docs/spec.md 2.1).
 
 export const STAGES = ['new', 'qualified', 'proposal', 'negotiation', 'won', 'lost'] as const;
 export type Stage = (typeof STAGES)[number];
@@ -40,39 +40,19 @@ export interface StageColors {
   badgeText: string;
 }
 
-export const STAGE_COLORS: Record<Stage, StageColors> = {
-  new: {
-    solid: '#06D6A0',
-    solidText: '#073B4C',
-    badge: 'rgba(6, 214, 160, 0.2)',
-    badgeText: '#037E5E',
-  },
-  qualified: {
-    solid: '#FFC145',
-    solidText: '#073B4C',
-    badge: 'rgba(255, 193, 69, 0.25)',
-    badgeText: '#8C6A25',
-  },
-  proposal: {
-    solid: '#F78C6B',
-    solidText: '#073B4C',
-    badge: 'rgba(247, 140, 107, 0.2)',
-    badgeText: '#A35C46',
-  },
-  negotiation: {
-    solid: '#0E789A',
-    solidText: '#FFFFFF',
-    badge: 'rgba(17, 138, 178, 0.15)',
-    badgeText: '#0E789A',
-  },
-  won: { solid: '#073B4C', solidText: '#FFFFFF', badge: '#073B4C', badgeText: '#FFFFFF' },
-  lost: {
-    solid: '#9DB0B6',
-    solidText: '#073B4C',
-    badge: 'rgba(157, 176, 182, 0.25)',
-    badgeText: '#073B4C',
-  },
-};
+/** Each stage's colors are tokens in styles/tokens.css, so they follow the mode. */
+function stageColors(stage: Stage): StageColors {
+  return {
+    solid: `var(--stage-${stage}-solid)`,
+    solidText: `var(--stage-${stage}-solid-text)`,
+    badge: `var(--stage-${stage}-badge)`,
+    badgeText: `var(--stage-${stage}-badge-text)`,
+  };
+}
+
+export const STAGE_COLORS = Object.fromEntries(
+  STAGES.map((stage) => [stage, stageColors(stage)]),
+) as Record<Stage, StageColors>;
 
 export function isStage(value: unknown): value is Stage {
   return typeof value === 'string' && (STAGES as readonly string[]).includes(value);

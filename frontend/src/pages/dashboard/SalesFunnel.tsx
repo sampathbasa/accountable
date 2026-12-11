@@ -37,7 +37,7 @@ export function SalesFunnel({ funnel }: { funnel: Dashboard['funnel'] }) {
                 data={data}
                 isAnimationActive={false}
                 lastShapeType="rectangle"
-                stroke="#fff"
+                stroke="var(--panel)"
                 strokeWidth={2}
               >
                 <LabelList

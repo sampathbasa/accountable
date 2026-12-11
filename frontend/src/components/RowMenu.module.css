@@ -12,16 +12,16 @@
 
 .trigger:hover,
 .trigger[data-state='open'] {
-  background: #fff;
-  color: var(--midnight);
+  background: var(--panel);
+  color: var(--text);
 }
 
 .content {
   min-width: 140px;
   padding: 6px;
-  background: #fff;
+  background: var(--panel);
   border-radius: 12px;
-  box-shadow: var(--shadow-lift);
+  box-shadow: var(--shadow-menu);
   z-index: 50;
 }
 
@@ -40,5 +40,5 @@
 }
 
 .danger {
-  color: var(--danger);
+  color: var(--danger-text);
 }

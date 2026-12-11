@@ -72,6 +72,15 @@ textarea {
   color: var(--late-text);
 }
 
+/*
+ * Recharts colors each tooltip line in its series color with an inline style. On a black
+ * tooltip the dark Lost grey is under 4.5:1, so dark mode uses the text color. Light mode keeps
+ * the series colors as they were (R13.7).
+ */
+:root[data-mode='dark'] .recharts-tooltip-item {
+  color: var(--text) !important;
+}
+
 .visually-hidden {
   position: absolute;
   width: 1px;

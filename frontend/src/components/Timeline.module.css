@@ -27,11 +27,12 @@
 }
 
 .won {
-  background: var(--sea-green);
+  background: var(--icon-won-bg);
+  color: var(--icon-won-text);
 }
 
 .lost {
-  background: rgba(157, 176, 182, 0.35);
+  background: var(--icon-lost-bg);
 }
 
 .body {
@@ -61,7 +62,7 @@
 .followUp input {
   width: 15px;
   height: 15px;
-  accent-color: var(--midnight);
+  accent-color: var(--accent);
 }
 
 .overdue {

@@ -259,7 +259,7 @@ Every delete opens a dialog first. It names the record, says what else will be d
 - **R13.1 Toggle.** A button at the bottom of the sidebar switches between light and dark mode on every page (decision 14). In light mode it shows a moon and says "Dark mode". In dark mode it shows a sun and says "Light mode". It can be reached and pressed with the keyboard, and shows the focus ring like any other button.
 - **R13.2 Remembered.** The choice is kept in the browser's localStorage under `accountable-mode`, as `light` or `dark` (decision 15). A missing or unknown value means light mode. `npm run seed` and restarting the app don't change it. If localStorage can't be read or written, the app opens in light mode and the toggle still works until the page is reloaded.
 - **R13.3 No flash.** A reload or a new tab opens in the saved mode from the first paint, with no flash of the other mode.
-- **R13.4 In place.** Switching changes the whole screen at once, with no reload. The page, its search, sort and filters, any open dialog or form, and what's been typed into it stay as they were.
+- **R13.4 In place.** Switching changes the whole screen at once, with no reload. The page, its search, sort and filters stay as they were. Dialogs and forms are modal, so the toggle can't be reached while one is open.
 - **R13.5 Everywhere.** Dark mode covers every section and record page, tables, forms, dialogs, menus, messages, the charts and their tooltips, and the board while a card is dragged. Controls drawn by the browser, such as scrollbars, date pickers and checkboxes, follow the mode too.
 - **R13.6 Contrast.** Dark mode follows the same rule as light mode: text is at least 4.5:1 against what it sits on. Section 2.1 gives the ratios.
 - **R13.7 Light mode unchanged.** Light mode looks exactly as it did before dark mode was added, apart from the toggle.
@@ -296,7 +296,7 @@ Each color is a token, defined once per mode (section 2.5). Light mode is the de
 | Late and overdue | Raspberry dark `#C63A5C` text, Raspberry `#EF476F` at 12% behind badges and date tiles | Raspberry light `#F47D99` text, Raspberry at 20% behind badges and date tiles (5.37:1 or more) |
 | Table row hover | `#F0F4F5` | `#04232E` |
 | Form fields | White, outlined in Midnight at 18% | Black, outlined in Sea Mist at 25% |
-| Menus | White | Black |
+| Menus | White | Black, with a Sea Mist ring at 25% so a menu stands out from the black panel under it |
 | Dialog backdrop | Midnight at 35% | Black at 60% |
 | Messages | Midnight, white text. Errors are white with Midnight text and a Raspberry ring | Sea Mist, Midnight text. Errors are black with Sea Mist text and a Raspberry ring |
 | Pipeline columns and cards | Columns white at 70% over the page, white cards | Columns black at 40% over the page, black cards |
@@ -328,11 +328,13 @@ Shades for small text and small shapes (decision 17). In light mode they're dark
 
 The dark mode badge ratios are measured over the page background. Over black panels and cards, they're higher.
 
+Light mode had a few pairs under 4.5:1 before dark mode was added, and R13.7 keeps them as they were: secondary text (4.09:1 on the page, 4.28:1 on white), the late badge (3.94:1 over the page), and the New, Qualified, Proposal and Negotiation badges (3.82:1 to 4.42:1). `styles/tokens.test.ts` lists them, so a new shortfall still fails.
+
 **Contact status badges:** Lead in Marigold, Qualified in Cerulean, Customer in Sea Green, using the badge shades above for the mode.
 
 **Solid stage blocks:** the ribbon, the funnel and the pipeline's column headers are filled with the stage color. Text on New, Qualified and Proposal is Midnight in both modes (6.40:1 or more). Negotiation blocks use the darker Cerulean `#0E789A` with white text (5.03:1) in both modes. In light mode, Won blocks are Midnight with white text and Lost blocks are grey with Midnight text (5.36:1). In dark mode, Won blocks are Sea Mist with Midnight text (8.30:1), and Lost blocks are dark grey `#5F7680` with white text (4.78:1). All text keeps at least 4.5:1.
 
-**Charts:** revenue won line in Sea Green with a light Sea Green fill under it (the one gradient on the dashboard), in both modes. Won bars in Sea Green, lost bars in the mode's Lost grey. The funnel is drawn as a funnel: one band per stage from New to Won, each wider at the top than the bottom, with its value, deal count and percentage carried on beside it. The funnel's bands use the mode's stage colors, and the lines between them are the panel color. Gridlines in the text color at 8% in light mode and 10% in dark mode. Axis labels in JetBrains Mono, 12px, in secondary text. The marker for this month on the revenue line is in the text color. Chart tooltips use the mode's panel, text and shadow.
+**Charts:** revenue won line in Sea Green with a light Sea Green fill under it (the one gradient on the dashboard), in both modes. Won bars in Sea Green, lost bars in the mode's Lost grey. The funnel is drawn as a funnel: one band per stage from New to Won, each wider at the top than the bottom, with its value, deal count and percentage carried on beside it. The funnel's bands use the mode's stage colors, and the lines between them are the panel color. Gridlines in the text color at 8% in light mode and 10% in dark mode. Axis labels in JetBrains Mono, 12px, in secondary text. The marker for this month on the revenue line is in the text color. Chart tooltips use the mode's panel, text and shadow. In light mode they keep Recharts' grey outline and each line in its series color, as before. In dark mode they have a Sea Mist ring at 25%, like menus, and every line is in the text color, since the dark Lost grey is 4.39:1 on black.
 
 **Icons in recent activity and timelines:** the small round icon behind a stage change is Sea Green for a move to Won, the mode's Lost grey at 35% for a move to Lost, and Marigold at 30% for any other move. In light mode that grey is `#9DB0B6`, as today, and in dark mode it's `#5F7680`.
 **Avoid:** borders along one edge of a panel, a line across the top of the page, and gradients beyond the one under the revenue line.

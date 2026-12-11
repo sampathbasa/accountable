@@ -5,6 +5,8 @@
   width: var(--sidebar-width);
   height: calc(100vh - 32px);
   flex: none;
+  display: flex;
+  flex-direction: column;
   margin: 16px 0 16px 16px;
   padding: 24px 14px;
   background: var(--panel);
@@ -62,4 +64,13 @@
 .active:hover {
   background: var(--sea-green);
   color: var(--midnight);
+}
+
+/* The mode toggle sits at the bottom of the sidebar, styled like a menu link. */
+.toggle {
+  margin-top: auto;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
 }

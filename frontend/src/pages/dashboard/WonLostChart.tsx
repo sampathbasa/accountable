@@ -4,7 +4,7 @@ import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxi
 import type { Dashboard } from '../../api/types';
 import { formatMonth } from '../../lib/dates';
 import styles from './Dashboard.module.css';
-import { AXIS_TICK } from './RevenueChart';
+import { AXIS_TICK, TOOLTIP_STYLE } from './RevenueChart';
 
 export function WonLostChart({ months }: { months: Dashboard['months'] }) {
   const data = months.map((m) => ({
@@ -20,10 +20,10 @@ export function WonLostChart({ months }: { months: Dashboard['months'] }) {
         </h2>
         <ul className={styles.legend}>
           <li>
-            <span className={styles.swatch} style={{ background: '#06D6A0' }} /> Won
+            <span className={styles.swatch} style={{ background: 'var(--chart-won)' }} /> Won
           </li>
           <li>
-            <span className={styles.swatch} style={{ background: '#9DB0B6' }} /> Lost
+            <span className={styles.swatch} style={{ background: 'var(--chart-lost)' }} /> Lost
           </li>
         </ul>
       </div>
@@ -34,7 +34,7 @@ export function WonLostChart({ months }: { months: Dashboard['months'] }) {
           initialDimension={{ width: 320, height: 260 }}
         >
           <BarChart data={data} margin={{ top: 8, right: 4, bottom: 0, left: -20 }} barGap={2}>
-            <CartesianGrid vertical={false} stroke="rgba(7, 59, 76, 0.08)" />
+            <CartesianGrid vertical={false} stroke="var(--gridline)" />
             <XAxis
               dataKey="label"
               tick={{ ...AXIS_TICK, fontSize: 10 }}
@@ -43,18 +43,18 @@ export function WonLostChart({ months }: { months: Dashboard['months'] }) {
               interval={0}
             />
             <YAxis tick={AXIS_TICK} tickLine={false} axisLine={false} allowDecimals={false} />
-            <Tooltip cursor={{ fill: 'rgba(7, 59, 76, 0.05)' }} />
+            <Tooltip cursor={{ fill: 'var(--chart-cursor-fill)' }} contentStyle={TOOLTIP_STYLE} />
             <Bar
               dataKey="won"
               name="Won"
-              fill="#06D6A0"
+              fill="var(--chart-won)"
               radius={[3, 3, 0, 0]}
               isAnimationActive={false}
             />
             <Bar
               dataKey="lost"
               name="Lost"
-              fill="#9DB0B6"
+              fill="var(--chart-lost)"
               radius={[3, 3, 0, 0]}
               isAnimationActive={false}
             />

@@ -14,10 +14,10 @@ export function Logo() {
     <div className={styles.logo}>
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true">
         <g fill="none" strokeWidth="7">
-          <path d={arc(0, 90)} stroke="#06D6A0" />
-          <path d={arc(90, 180)} stroke="#118AB2" />
-          <path d={arc(180, 270)} stroke="#F78C6B" />
-          <path d={arc(270, 360)} stroke="#FFC145" />
+          <path d={arc(0, 90)} stroke="var(--sea-green)" />
+          <path d={arc(90, 180)} stroke="var(--cerulean)" />
+          <path d={arc(180, 270)} stroke="var(--coral)" />
+          <path d={arc(270, 360)} stroke="var(--marigold)" />
         </g>
       </svg>
       <span className={styles.name}>Accountable</span>

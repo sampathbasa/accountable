@@ -1,40 +1,28 @@
-/* Colors, surfaces and type from plan 2.5.2 and the brand skill. */
+/*
+ * Every color in the app, from docs/spec.md section 2.1 and the brand skill. Components, stage
+ * colors, charts and the logo use only these variables (styles/no-color-literals.test.ts).
+ *
+ * Three blocks: what's the same in both modes, then light mode, the default, then dark mode,
+ * which the toggle turns on with data-mode="dark" on <html>. The light and dark blocks name the
+ * same tokens (styles/tokens.test.ts).
+ */
 :root {
   --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --font-serif: 'Instrument Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
-  --page: #f0f4f5;
-  --panel: #ffffff;
+  /* Brand colors, the same in both modes. */
   --midnight: #073b4c;
-  --text: #073b4c;
-  --text-secondary: rgba(7, 59, 76, 0.65);
-  --gridline: rgba(7, 59, 76, 0.08);
-  --hover: #f0f4f5;
-
+  --sea-mist: #cdd8db;
   --sea-green: #06d6a0;
-  --sea-green-text: #037e5e;
   --marigold: #ffc145;
-  --marigold-text: #8c6a25;
   --coral: #f78c6b;
-  --coral-text: #a35c46;
   --cerulean: #118ab2;
-  --cerulean-text: #0e789a;
   --raspberry: #ef476f;
-  --raspberry-text: #c63a5c;
-  --lost-grey: #9db0b6;
-
-  --link: #0e789a;
-  --focus: #0e789a;
-  --danger: #c63a5c;
-  --late-text: #c63a5c;
-  --late-bg: rgba(239, 71, 111, 0.12);
 
   --radius-panel: 18px;
   --radius-card: 14px;
   --radius-pill: 999px;
-  --shadow-panel: 0 1px 3px rgba(7, 59, 76, 0.08);
-  --shadow-lift: 0 12px 28px rgba(7, 59, 76, 0.18);
 
   --size-title: 28px;
   --size-section: 18px;
@@ -43,4 +31,197 @@
 
   --gap: 24px;
   --sidebar-width: 224px;
+}
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces and text. */
+  --page: #f0f4f5;
+  --panel: #ffffff;
+  --text: #073b4c;
+  --text-secondary: rgba(7, 59, 76, 0.65);
+  --gridline: rgba(7, 59, 76, 0.08);
+  --hover: #f0f4f5;
+  --accent: #073b4c;
+
+  /* Shades for small text and small shapes (decision 17). */
+  --sea-green-text: #037e5e;
+  --marigold-text: #8c6a25;
+  --coral-text: #a35c46;
+  --cerulean-text: #0e789a;
+  --raspberry-text: #c63a5c;
+  --lost-grey: #9db0b6;
+
+  --link: #0e789a;
+  --focus: #0e789a;
+  --danger: #c63a5c;
+  --danger-hover: #ad2f4e;
+  --danger-text: #c63a5c;
+  --on-danger: #ffffff;
+  --late-text: #c63a5c;
+  --late-bg: rgba(239, 71, 111, 0.12);
+
+  --button-primary-bg: #073b4c;
+  --button-primary-hover: #0a4d63;
+  --button-primary-text: #ffffff;
+  --button-secondary-bg: #ffffff;
+  --button-secondary-hover: #f0f4f5;
+  --button-secondary-text: #073b4c;
+  --tab-active-bg: #073b4c;
+  --tab-active-text: #ffffff;
+
+  --field-bg: #ffffff;
+  --field-border: rgba(7, 59, 76, 0.18);
+  --backdrop: rgba(7, 59, 76, 0.35);
+
+  --toast-bg: #073b4c;
+  --toast-text: #ffffff;
+  --toast-close-hover: rgba(255, 255, 255, 0.12);
+  --toast-error-bg: #ffffff;
+  --toast-error-text: #073b4c;
+
+  --column-bg: rgba(255, 255, 255, 0.7);
+  --drop-outline: rgba(7, 59, 76, 0.25);
+
+  --icon-won-bg: #06d6a0;
+  --icon-won-text: #073b4c;
+  --icon-lost-bg: rgba(157, 176, 182, 0.35);
+  --icon-move-bg: rgba(255, 193, 69, 0.3);
+
+  --chart-won: #06d6a0;
+  --chart-lost: #9db0b6;
+  --chart-marker: #073b4c;
+  --chart-cursor-line: #cccccc;
+  --chart-cursor-fill: rgba(7, 59, 76, 0.05);
+  --tooltip-border: 1px solid #cccccc;
+  --tooltip-shadow: none;
+
+  /* Stages (decisions 12 and 16): solid blocks, and badges and probability pills. */
+  --stage-new-solid: #06d6a0;
+  --stage-new-solid-text: #073b4c;
+  --stage-new-badge: rgba(6, 214, 160, 0.2);
+  --stage-new-badge-text: #037e5e;
+  --stage-qualified-solid: #ffc145;
+  --stage-qualified-solid-text: #073b4c;
+  --stage-qualified-badge: rgba(255, 193, 69, 0.25);
+  --stage-qualified-badge-text: #8c6a25;
+  --stage-proposal-solid: #f78c6b;
+  --stage-proposal-solid-text: #073b4c;
+  --stage-proposal-badge: rgba(247, 140, 107, 0.2);
+  --stage-proposal-badge-text: #a35c46;
+  --stage-negotiation-solid: #0e789a;
+  --stage-negotiation-solid-text: #ffffff;
+  --stage-negotiation-badge: rgba(17, 138, 178, 0.15);
+  --stage-negotiation-badge-text: #0e789a;
+  --stage-won-solid: #073b4c;
+  --stage-won-solid-text: #ffffff;
+  --stage-won-badge: #073b4c;
+  --stage-won-badge-text: #ffffff;
+  --stage-lost-solid: #9db0b6;
+  --stage-lost-solid-text: #073b4c;
+  --stage-lost-badge: rgba(157, 176, 182, 0.25);
+  --stage-lost-badge-text: #073b4c;
+
+  --shadow-panel: 0 1px 3px rgba(7, 59, 76, 0.08);
+  --shadow-card-hover: 0 3px 10px rgba(7, 59, 76, 0.12);
+  --shadow-lift: 0 12px 28px rgba(7, 59, 76, 0.18);
+  --shadow-menu: 0 12px 28px rgba(7, 59, 76, 0.18);
+}
+
+/* Decision 16: Midnight disappears on the dark surfaces, so Sea Mist takes its place. */
+:root[data-mode='dark'] {
+  color-scheme: dark;
+
+  /* Surfaces and text. */
+  --page: #04232e;
+  --panel: #000000;
+  --text: #cdd8db;
+  --text-secondary: rgba(205, 216, 219, 0.65);
+  --gridline: rgba(205, 216, 219, 0.1);
+  --hover: #04232e;
+  --accent: #cdd8db;
+
+  /* Shades for small text and small shapes (decision 17). */
+  --sea-green-text: #5ce5bf;
+  --marigold-text: #ffd47f;
+  --coral-text: #f9a68c;
+  --cerulean-text: #5cb8d8;
+  --raspberry-text: #f47d99;
+  --lost-grey: #5f7680;
+
+  --link: #5cb8d8;
+  --focus: #5cb8d8;
+  --danger: #c63a5c;
+  --danger-hover: #ad2f4e;
+  --danger-text: #f47d99;
+  --on-danger: #ffffff;
+  --late-text: #f47d99;
+  --late-bg: rgba(239, 71, 111, 0.2);
+
+  --button-primary-bg: #cdd8db;
+  --button-primary-hover: #e3eaec;
+  --button-primary-text: #073b4c;
+  --button-secondary-bg: rgba(205, 216, 219, 0.12);
+  --button-secondary-hover: rgba(205, 216, 219, 0.2);
+  --button-secondary-text: #cdd8db;
+  --tab-active-bg: #cdd8db;
+  --tab-active-text: #073b4c;
+
+  --field-bg: #000000;
+  --field-border: rgba(205, 216, 219, 0.25);
+  --backdrop: rgba(0, 0, 0, 0.6);
+
+  --toast-bg: #cdd8db;
+  --toast-text: #073b4c;
+  --toast-close-hover: rgba(7, 59, 76, 0.12);
+  --toast-error-bg: #000000;
+  --toast-error-text: #cdd8db;
+
+  --column-bg: rgba(0, 0, 0, 0.4);
+  --drop-outline: rgba(205, 216, 219, 0.3);
+
+  --icon-won-bg: #06d6a0;
+  --icon-won-text: #073b4c;
+  --icon-lost-bg: rgba(95, 118, 128, 0.35);
+  --icon-move-bg: rgba(255, 193, 69, 0.3);
+
+  --chart-won: #06d6a0;
+  --chart-lost: #5f7680;
+  --chart-marker: #cdd8db;
+  --chart-cursor-line: rgba(205, 216, 219, 0.3);
+  --chart-cursor-fill: rgba(205, 216, 219, 0.06);
+  --tooltip-border: 1px solid rgba(205, 216, 219, 0.25);
+  --tooltip-shadow: 0 12px 28px rgba(0, 0, 0, 0.6);
+
+  --stage-new-solid: #06d6a0;
+  --stage-new-solid-text: #073b4c;
+  --stage-new-badge: rgba(6, 214, 160, 0.2);
+  --stage-new-badge-text: #5ce5bf;
+  --stage-qualified-solid: #ffc145;
+  --stage-qualified-solid-text: #073b4c;
+  --stage-qualified-badge: rgba(255, 193, 69, 0.25);
+  --stage-qualified-badge-text: #ffd47f;
+  --stage-proposal-solid: #f78c6b;
+  --stage-proposal-solid-text: #073b4c;
+  --stage-proposal-badge: rgba(247, 140, 107, 0.2);
+  --stage-proposal-badge-text: #f9a68c;
+  --stage-negotiation-solid: #0e789a;
+  --stage-negotiation-solid-text: #ffffff;
+  --stage-negotiation-badge: rgba(17, 138, 178, 0.25);
+  --stage-negotiation-badge-text: #5cb8d8;
+  --stage-won-solid: #cdd8db;
+  --stage-won-solid-text: #073b4c;
+  --stage-won-badge: #cdd8db;
+  --stage-won-badge-text: #073b4c;
+  --stage-lost-solid: #5f7680;
+  --stage-lost-solid-text: #ffffff;
+  --stage-lost-badge: rgba(95, 118, 128, 0.35);
+  --stage-lost-badge-text: #cdd8db;
+
+  --shadow-panel: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-card-hover: 0 3px 10px rgba(0, 0, 0, 0.5);
+  --shadow-lift: 0 12px 28px rgba(0, 0, 0, 0.6);
+  /* A menu is black on black panels, so it gets an edge. */
+  --shadow-menu: 0 0 0 1px rgba(205, 216, 219, 0.25), 0 12px 28px rgba(0, 0, 0, 0.6);
 }

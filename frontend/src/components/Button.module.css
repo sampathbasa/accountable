@@ -31,36 +31,36 @@
 }
 
 .primary {
-  background: var(--midnight);
-  color: #fff;
+  background: var(--button-primary-bg);
+  color: var(--button-primary-text);
 }
 
 .primary:not(:disabled):hover {
-  background: #0a4d63;
+  background: var(--button-primary-hover);
 }
 
 .secondary {
-  background: #fff;
-  color: var(--midnight);
+  background: var(--button-secondary-bg);
+  color: var(--button-secondary-text);
   box-shadow: var(--shadow-panel);
 }
 
 .secondary:not(:disabled):hover {
-  background: var(--hover);
+  background: var(--button-secondary-hover);
 }
 
 .danger {
   background: var(--danger);
-  color: #fff;
+  color: var(--on-danger);
 }
 
 .danger:not(:disabled):hover {
-  background: #ad2f4e;
+  background: var(--danger-hover);
 }
 
 .quiet {
   background: transparent;
-  color: var(--midnight);
+  color: var(--text);
   padding: 0 10px;
 }
 

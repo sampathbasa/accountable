@@ -89,3 +89,21 @@ After the fixes: 136 backend tests passed, including the original performance te
 ## Harness discipline
 
 - `docs/IMPROVE.md` says how to improve the harness at Deploy, after the review fixes and before the merge. `AGENTS.md` points to it.
+
+## Dark mode (dark-mode branch)
+
+Built from `docs/changes/dark-mode/plan.md`, phases 0 to 6. The sign-off by a person (spec 2.11, in both modes) is still to do.
+
+- **Colors in one place.** `frontend/src/styles/tokens.css` has three blocks: what's the same in both modes, light mode on `:root`, and dark mode under `:root[data-mode='dark']`, with `color-scheme` for each. Every color literal in the CSS Modules, `lib/stages.ts`, the charts, the logo and recent activity now uses a token. `styles/no-color-literals.test.ts` fails if a color value appears anywhere else in `frontend/src`, except tests.
+- **Light mode unchanged.** Before any change, a temporary `e2e/light-unchanged.spec.ts` saved 16 light mode images: the dashboard, the pipeline, the three tables, one record of each kind, a deal form, a delete dialog, a row menu, a message, both chart tooltips, a dragged card, and the sidebar above the toggle. After phase 1, after the toggle went in, and again at the end, every image matched with `maxDiffPixels: 0`. The spec and its images were then deleted, as the plan says, since they depend on the date.
+- **The toggle.** `components/ModeToggle.tsx` sits at the bottom of the sidebar. `lib/mode.ts` reads, saves and applies the mode. An inline script in `frontend/index.html` sets `data-mode="dark"` and `color-scheme` before the app loads. `lib/mode.test.ts` runs that script and checks it uses the same key and value as `mode.ts`.
+- **Checked by eye in dark mode** at 1440×900 and 1280×800: the tables, a late filter, one record of each kind, the deal form with an error, the activity form, a row menu, a message, both chart tooltips and a dragged card. Fixes from that walk-through: menus and chart tooltips got a Sea Mist ring at 25%, since they're black on black panels, and tooltip lines use the text color in dark mode (`styles/global.css`).
+- **Screenshots** of the dashboard and the pipeline in both modes at 1440×900 are in `docs/changes/dark-mode/`. `e2e/screenshots.spec.ts` saves both sizes in both modes in `test-results/screenshots/`.
+
+Decisions made while building, recorded in `docs/spec.md`:
+
+- R13.4 no longer says an open dialog stays open while switching. Dialogs and forms are modal, so the toggle can't be reached while one is open.
+- Light mode already had text pairs under 4.5:1: secondary text (4.09:1 on the page), the late badge (3.94:1) and the four open stage badges (3.82:1 to 4.42:1). R13.7 keeps light mode as it was, so `styles/tokens.test.ts` lists them and fails on any new one. Dark mode has none.
+- The no-flash end-to-end test runs against the production build on port 5175. The dev server adds its styles from JavaScript, and Vite's React preamble fails when the app's scripts are blocked.
+
+Tests added: `lib/mode.test.ts` (11), `components/ModeToggle.test.tsx` (4), `styles/tokens.test.ts` (5), `styles/no-color-literals.test.ts` (1), one in `Layout.test.tsx`, a rewritten `lib/stages.test.ts` color test, `e2e/dark-mode.spec.ts` (8), and `e2e/screenshots.spec.ts` now covers both modes (4).

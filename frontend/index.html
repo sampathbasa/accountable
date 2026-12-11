@@ -5,6 +5,18 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>
+    <script>
+      // Runs before any style or app code, so a saved dark mode never flashes light (R13.3).
+      // Keep the key and value in step with src/lib/mode.ts.
+      try {
+        if (localStorage.getItem('accountable-mode') === 'dark') {
+          document.documentElement.dataset.mode = 'dark';
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      } catch {
+        // localStorage is blocked: stay in light mode.
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

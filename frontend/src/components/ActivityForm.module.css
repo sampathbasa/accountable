@@ -9,16 +9,16 @@
   gap: 8px;
   height: 36px;
   padding: 0 14px;
-  border: 1px solid rgba(7, 59, 76, 0.18);
+  border: 1px solid var(--field-border);
   border-radius: var(--radius-pill);
-  background: #fff;
+  background: var(--field-bg);
   cursor: pointer;
 }
 
 .type[data-state='on'] {
-  background: var(--midnight);
-  border-color: var(--midnight);
-  color: #fff;
+  background: var(--tab-active-bg);
+  border-color: var(--tab-active-bg);
+  color: var(--tab-active-text);
 }
 
 .fixed {
@@ -40,5 +40,5 @@
 .done input {
   width: 16px;
   height: 16px;
-  accent-color: var(--midnight);
+  accent-color: var(--accent);
 }

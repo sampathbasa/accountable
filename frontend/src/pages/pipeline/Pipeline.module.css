@@ -70,14 +70,14 @@
   height: 36px;
   border: 0;
   border-radius: var(--radius-card);
-  background: rgba(255, 255, 255, 0.7);
+  background: var(--column-bg);
   font-weight: 600;
   font-size: 13px;
   cursor: pointer;
 }
 
 .addCard:hover {
-  background: #fff;
+  background: var(--panel);
 }
 
 .cards {
@@ -89,13 +89,13 @@
 }
 
 .cardsOver {
-  outline: 2px dashed rgba(7, 59, 76, 0.25);
+  outline: 2px dashed var(--drop-outline);
   outline-offset: -2px;
 }
 
 .card {
   padding: 14px;
-  background: #fff;
+  background: var(--panel);
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-panel);
   cursor: grab;
@@ -103,7 +103,7 @@
 }
 
 .card:hover {
-  box-shadow: 0 3px 10px rgba(7, 59, 76, 0.12);
+  box-shadow: var(--shadow-card-hover);
 }
 
 .overlay {
@@ -116,7 +116,7 @@
   display: grid;
   place-items: center;
   min-height: 96px;
-  border: 2px dashed rgba(7, 59, 76, 0.25);
+  border: 2px dashed var(--drop-outline);
   border-radius: var(--radius-card);
   color: var(--text-secondary);
   font-size: 13px;
