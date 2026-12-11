@@ -31,7 +31,7 @@ Then:
 - **Phase 5, frontend foundation: done.** Tokens, layout, `lib/`, API client and hooks, and the shared components.
 - **Phase 6, pipeline board: done.** Drag and drop with the mouse and the keyboard, instant totals, one-at-a-time moves with reload on refusal, and the customer offer.
 - **Phase 7, tables, record pages and timelines: done.**
-- **Phase 8, dashboard: done.** Screenshots at 1440ÃƒÆ’Ã¢â‚¬â€900 and 1280ÃƒÆ’Ã¢â‚¬â€800 are saved by `e2e/screenshots.spec.ts` in `test-results/screenshots/`.
+- **Phase 8, dashboard: done.** Screenshots at 1440×900 and 1280×800 are saved by `e2e/screenshots.spec.ts` in `test-results/screenshots/`.
 - **Phase 9, sign-off: to do.** A person uses the app in Chrome through every section and action, checks each screen against the plan and the mockups, and notes here what was checked.
 
 Tests: 136 backend, 115 frontend unit, and 26 end-to-end.
@@ -53,7 +53,7 @@ Library versions: every library in plan 2.5.1 installed at the major the plan na
 
 Found by the review. Item 1 is left for later at the user's request; items 2 to 4 are fixed.
 
-1. Important: ackend/tests/test_performance.py failed on a large dataset (/api/contacts 765 ms in the full run, /api/dashboard 247 ms alone; limit 200 ms, R1.5).
+1. Important: `backend/tests/test_performance.py` failed on a large dataset (/api/contacts 765 ms in the full run, /api/dashboard 247 ms alone; limit 200 ms, R1.5).
 2. A stage change in PATCH /deals/{id} overwrote a probability or close date sent in the same request (R3.1, R3.3). The form worked around it with a second PATCH, which could fail and leave the usual probability. Fixed: a probability sent with a stage change is kept, and the form sends one PATCH.
 3. websiteHref used a website such as javascript://... as the link target unchanged. Fixed: only http and https are kept, other schemes link to `#` (`frontend/src/lib/links.test.ts`).
 4. create_app loaded the sample data only when the database file didn't exist, so an empty file started with no data (R2.5). Fixed: the sample data loads when the file has no tables. Backend tests now create the tables first to start empty.
@@ -107,3 +107,12 @@ Decisions made while building, recorded in `docs/spec.md`:
 - The no-flash end-to-end test runs against the production build on port 5175. The dev server adds its styles from JavaScript, and Vite's React preamble fails when the app's scripts are blocked.
 
 Tests added: `lib/mode.test.ts` (11), `components/ModeToggle.test.tsx` (4), `styles/tokens.test.ts` (5), `styles/no-color-literals.test.ts` (1), one in `Layout.test.tsx`, a rewritten `lib/stages.test.ts` color test, `e2e/dark-mode.spec.ts` (8), and `e2e/screenshots.spec.ts` now covers both modes (4).
+
+Review against main (`docs/REVIEW.md`): no Important findings. The nits were left as they are: `plan.md` differs from the code on the logo tokens and the tooltip line color, `ModeToggle` uses `Sidebar.module.css`, some tests find elements by CSS Module or library class names, decision 14 calls the toggle an icon button although it has a label, and R13.8 has no test.
+
+Harness improvements at Deploy (`docs/IMPROVE.md`), for mistakes that had happened twice:
+
+- A browser test gave the wrong result on the dev server and had to move to the production build on port 5175: the MVP's performance test, then this change's no-flash test. `AGENTS.md` now says which tests use the production build.
+- Text written through PowerShell strings came out wrong: the MVP left a backspace in a path and garbled "×" in this file (both repaired now), and this change lost `${...}` and had to write "×" specially. `AGENTS.md` now says to write files with the file tools or a Node script.
+- The sign-off by a person was still to do when the MVP and this change reached review. The review's plan pass in `docs/REVIEW.md` now reports by-hand checks that aren't recorded as done.
+- `docs/IMPROVE.md` now reads the earlier changes' history and has this kind of note written in `docs/STATUS.md`.

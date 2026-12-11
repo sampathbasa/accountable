@@ -20,3 +20,8 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `npm run format` fixes the formatting of the frontend and the backend.
 - CI (`.github/workflows/ci.yml`) runs on every push to any branch: gitleaks over every branch's history first, then `npm run check` with the runner's Google Chrome. When it fails, the Playwright report is uploaded as an artifact.
 - Fix what the checks find. Don't loosen a rule, a limit or a setting, or add an ignore comment, without asking the user first.
+- An end-to-end test that depends on how the app loads, such as its speed, its first paint or what happens with scripts blocked, runs against the production build on port 5175, not the dev server. The dev server's tooling changes what such a test measures.
+
+## Editing files on Windows
+
+- Write and edit files with the file tools, or with a Node script saved to a file. Don't build file contents in PowerShell strings: in double quotes, a backtick and `$` are escapes (`` `b `` becomes a backspace, `${...}` disappears), and Windows PowerShell can write non-ASCII characters such as × as garbage.
