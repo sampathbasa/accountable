@@ -122,8 +122,9 @@ After the fixes: 136 backend tests passed, including the original performance te
 
 ## CI
 
-- `.github/workflows/ci.yml` has one job, `check`, on every push to any branch, with no secrets. It checks out every branch's full history, downloads gitleaks 8.30.1 (checked against its published checksum) and scans the history before installing anything else. Then it sets up Node 26 and uv (`astral-sh/setup-uv@v10.4.2`, the latest release, since it has no major version tags; it installs the latest uv), runs `npm ci` and `npm run check:quick`. CI leaves out the end-to-end tests, so it needs no browser and uploads no Playwright report. Run `npm run check` locally for the end-to-end tests.
-- Not yet run on GitHub.
+- `.github/workflows/ci.yml` has one job, `check`, on every push to any branch, with no secrets. It checks out every branch's full history, downloads gitleaks 8.30.1 (checked against its published checksum) and scans the history before installing anything else. Then it sets up Node 26 and uv (`astral-sh/setup-uv@v10.4.2`, the latest release, since it has no major version tags; it installs the latest uv), runs `npm ci` and `npm run check:quick`.
+- A second job, `e2e`, runs after `check` passes. It sets up Node and uv, runs `npm ci` and `npm run test:e2e` with the Google Chrome already on the runner, and uploads `playwright-report/` and `test-results/` as the `playwright-report` artifact when it fails. The backend runs in test mode, so it needs no secrets.
+- The `check` job passed on GitHub for the multi-user branch (run 19).
 
 ## Harness discipline
 
