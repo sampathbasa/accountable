@@ -65,7 +65,7 @@ Usual probability by stage: New 10%, Qualified 25%, Proposal 50%, Negotiation 75
 - **R9.1** Table columns: name, organization, main contact, stage, value, probability, expected revenue, close date. Search covers name, organization and main contact.
 - **R9.2** Stage filter above the table: All, Open, each stage, and Late.
 - **R9.3** A late deal's close date is shown in Raspberry with a "Late" badge.
-- **R9.4** A deal's page shows its details with Edit and Delete, its organization and main contact as links, a stage control that moves the deal like the board does, and its timeline.
+- **R9.4** A deal's page shows its details with Edit and Delete, its organization and main contact as links, a stage control that moves the deal like the board does, and its timeline. Under the details, it shows who added the deal and who last changed it (R14.8).
 
 ## 2. Design
 
@@ -73,7 +73,7 @@ Usual probability by stage: New 10%, Qualified 25%, Proposal 50%, Negotiation 75
 
 | Table | Columns |
 |---|---|
-| `deals` | `id`, `name`, `organization_id` → organizations (not null), `main_contact_id` → contacts, `stage`, `value_cents` (integer), `probability` (integer), `close_date`, `position` (integer), `created_at`, `updated_at` |
+| `deals` | `id`, `name`, `organization_id` → organizations (not null), `main_contact_id` → contacts, `stage`, `value_cents` (integer), `probability` (integer), `close_date`, `position` (integer), `created_at`, `updated_at`, `created_by`, `updated_by` |
 | `stage_changes` | `id`, `deal_id` → deals, `from_stage` (nullable), `to_stage`, `changed_at` |
 
 ### 2.7 API

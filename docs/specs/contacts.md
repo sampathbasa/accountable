@@ -27,7 +27,7 @@ Part of the Accountable spec. The index is in `docs/spec.md`. Shared rules are i
 
 - **R8.1** Table columns: name, organization, job title, email, phone, status. Search covers name, organization, job title, email and phone.
 - **R8.2** Status filter above the table: All, Lead, Qualified, Customer, each with its count.
-- **R8.3** A contact's page shows their details with Edit and Delete, their organization as a link, the deals they're main contact on, and their timeline.
+- **R8.3** A contact's page shows their details with Edit and Delete, their organization as a link, the deals they're main contact on, and their timeline. Under the details, it shows who added the contact and who last changed it (R14.8).
 
 ## 2. Design
 
@@ -35,7 +35,7 @@ Part of the Accountable spec. The index is in `docs/spec.md`. Shared rules are i
 
 | Table | Columns |
 |---|---|
-| `contacts` | `id`, `name`, `email`, `phone`, `job_title`, `organization_id` → organizations, `status`, `created_at`, `updated_at` |
+| `contacts` | `id`, `name`, `email`, `phone`, `job_title`, `organization_id` → organizations, `status`, `created_at`, `updated_at`, `created_by`, `updated_by` |
 
 ### 2.7 API
 

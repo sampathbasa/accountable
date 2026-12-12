@@ -30,7 +30,7 @@ Part of the Accountable spec. The index is in `docs/spec.md`. Shared rules are i
 #### Organizations (`/organizations`, `/organizations/:id`)
 
 - **R7.1** Table columns: name, industry, website, contacts (count), open deals (count), open pipeline value. Search covers name, industry and website.
-- **R7.2** An organization's page shows its details with Edit and Delete, its contacts, and its deals with stage, value and close date. Contacts and deals can be added from the page, already linked to the organization.
+- **R7.2** An organization's page shows its details with Edit and Delete, its contacts, and its deals with stage, value and close date. Contacts and deals can be added from the page, already linked to the organization. Under the details, it shows who added the organization and who last changed it (R14.8).
 
 ## 2. Design
 
@@ -38,7 +38,7 @@ Part of the Accountable spec. The index is in `docs/spec.md`. Shared rules are i
 
 | Table | Columns |
 |---|---|
-| `organizations` | `id`, `name`, `website`, `industry`, `notes`, `created_at`, `updated_at` |
+| `organizations` | `id`, `name`, `website`, `industry`, `notes`, `created_at`, `updated_at`, `created_by`, `updated_by` |
 
 ### 2.7 API
 

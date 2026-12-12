@@ -1,12 +1,12 @@
 # Spec: Look, words and layout
 
-Part of the Accountable spec. The index is in `docs/spec.md`. The page-level layout of the dashboard and the pipeline is in their own files.
+Part of the Accountable spec. The index is in `docs/spec.md`. The page-level layout of the dashboard and the pipeline is in their own files, the sign-in screen and your menu are in `docs/specs/accounts.md`, and the search results are in `docs/specs/search.md`.
 
 The look follows the brand skill in `.kiro/skills/brand/SKILL.md`, which takes priority over general design guidance, and the chosen mockup, direction 2 "Stage colors" in `docs/mockups/2-stage-colors/` (section 2.12).
 
 ## Decisions
 
-3. **Google Fonts needs the internet.** The brand names Google Fonts, but the app must work offline.
+3. **Google Fonts is another site to depend on.** The brand names Google Fonts, but the tests and `npm run dev:test` must work offline, and the app shouldn't wait on another site for its text.
    - **Decision:** install the same three fonts as npm packages (Fontsource) and serve them with the app.
 
 4. **Cerulean and Raspberry are too light behind small white text.** White on Cerulean is 3.96:1 and white on Raspberry is 3.62:1, below the 4.5:1 that small text needs.
@@ -51,7 +51,13 @@ Each color is a token, defined once per mode (section 2.5). Light mode is the de
 | Lifted card and drop outline | Shadow `0 12px 28px rgba(7,59,76,0.18)`, dashed outline in Midnight at 25% | Shadow `0 12px 28px rgba(0,0,0,0.6)`, dashed outline in Sea Mist at 30% |
 | Sidebar | A white panel that floats 16px from the page edges. Menu text in Midnight at 65%. The current page is a Sea Green block with Midnight text | A black panel in the same place. Menu text in Sea Mist at 65%. The current page is the same Sea Green block with Midnight text |
 | Logo | A ring in the four open stage colors, with "Accountable" beside it | The same ring, with "Accountable" in Sea Mist |
-| Mode toggle (R13.1) | At the bottom of the sidebar, styled like the menu items: a moon and "Dark mode" | The same place and style: a sun and "Light mode" |
+| Top bar (section 2.3) | No panel and no line under it: the search box and the initials button sit straight on the page background | The same |
+| Search box | Styled like a form field, fully rounded, with a search icon in secondary text | The same, in the dark form field style |
+| Search results | The menu style, with the table row hover shade behind the chosen result | The same, in the dark menu style |
+| Initials button (R14.9) | Sea Green circle, Midnight initials, 14px semibold (6.40:1) | The same (6.40:1) |
+| Theme choice (R13.1) | In your menu, styled like the other menu items, with a check beside the current option | The same |
+| Sign-in screen | A white panel in the middle of the light page | A black panel in the middle of the dark page |
+| "Added by" lines (R14.8) | 12px, secondary text | The same |
 
 Shades for small text and small shapes (decision 17). In light mode they're darker, for white and the light page. In dark mode they're lighter, for black and the dark page. Each is at least 4.5:1 on its mode's page background, which is the harder of the two surfaces:
 
@@ -91,15 +97,17 @@ Light mode had a few pairs under 4.5:1 before dark mode was added, and R13.7 kee
 
 - Plain business English, short labels, no exclamation marks.
 - Money always shows its currency: `US$12,500`, or `US$12.5k` and `US$1.2M` on charts and cards. Cents are shown only in forms.
-- Dates show as `9 Dec 2026`. Times as `14:30`. Recent items say "Today", "Yesterday" or the date.
+- Dates show as `9 Dec 2026`. Times as `14:30`. Recent items say "Today", "Yesterday" or the date. All of them are in the team's time zone (R1.6).
+- People are shown by their email address, such as `sam@acme.com`, and by their initials (R14.10). There are no display names.
 - Buttons say what they do: "Add deal", "Log activity", "Delete organization", "Save", "Cancel".
 - Errors say what's wrong and what to do, for example "Enter a name for the deal".
 - Empty states say what's missing and offer the action, for example "No activities yet" with "Log activity".
 
 ### 2.3 Layout
 
-- A sidebar on the left, 224px wide, as a panel 16px in from the page edges: the logo and tagline, then Dashboard, Pipeline, Deals, Contacts, Organizations, each with an icon. The mode toggle (R13.1) sits at the bottom of the sidebar, apart from the menu.
-- The main area has the page title and its main buttons on one row, then the content, with 24px between panels.
+- A sidebar on the left, 224px wide, as a panel 16px in from the page edges: the logo and tagline, then Dashboard, Pipeline, Deals, Contacts, Organizations, each with an icon.
+- The main area starts with the top bar, 48px high, level with the top of the sidebar: the search box (R15.1) at the left and the initials button (R14.9) at the right. It has no panel and no line under it. The top bar is the same on every page, and isn't shown on the sign-in screen.
+- Under the top bar, 24px down, the page title and its main buttons sit on one row, then the content, with 24px between panels.
 - Tables sit in a panel. Rows are 48px high, with the mode's hover shade (section 2.1).
 - Record pages have two columns: details on the left (360px), and linked records and the timeline on the right.
 - Forms open in a dialog 520px wide. Required fields are marked "Required". Errors show under the field.

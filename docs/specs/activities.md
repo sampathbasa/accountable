@@ -38,7 +38,7 @@ Part of the Accountable spec. The index is in `docs/spec.md`. Shared rules are i
 
 - **R11.1** A contact's or deal's timeline lists its activities and stage changes, newest first.
 - **R11.2** A Log activity button opens the activity form, already linked as R3.6 says.
-- **R11.3** Each activity shows its type icon, when it happened, the description, and the follow-up date with a Done checkbox if it has one. Overdue follow-ups are shown in Raspberry. Each activity has Edit and Delete.
+- **R11.3** Each activity shows its type icon, when it happened, the description, and the follow-up date with a Done checkbox if it has one. Overdue follow-ups are shown in Raspberry. Each activity shows who added it (R14.8), and has Edit and Delete.
 - **R11.4** Stage changes show as a short line, such as "Moved from Proposal to Negotiation", with no Edit or Delete.
 
 ## 2. Design
@@ -47,7 +47,7 @@ Part of the Accountable spec. The index is in `docs/spec.md`. Shared rules are i
 
 | Table | Columns |
 |---|---|
-| `activities` | `id`, `type`, `contact_id` → contacts, `deal_id` → deals, `description`, `occurred_at`, `follow_up_date`, `done`, `created_at`, `updated_at`; check that `contact_id` or `deal_id` is set |
+| `activities` | `id`, `type`, `contact_id` → contacts, `deal_id` → deals, `description`, `occurred_at`, `follow_up_date`, `done`, `created_at`, `updated_at`, `created_by`, `updated_by`; check that `contact_id` or `deal_id` is set |
 
 ### 2.7 API
 
