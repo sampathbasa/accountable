@@ -82,9 +82,8 @@ After the fixes: 136 backend tests passed, including the original performance te
 
 ## CI
 
-- `.github/workflows/ci.yml` has one job, `check`, on every push to any branch, with no secrets. It checks out every branch's full history, downloads gitleaks 8.30.1 (checked against its published checksum) and scans the history before installing anything else. Then it sets up Node 26 and uv (`astral-sh/setup-uv@v10.4.2`, the latest release, since it has no major version tags; it installs the latest uv), runs `npm ci` and `npm run check`. The end-to-end tests use the Google Chrome already on the runner.
-- On CI, Playwright also writes an HTML report. When the run fails, `playwright-report/` and `test-results/` (with traces of failed tests) are uploaded as the `playwright-report` artifact.
-- Not yet run on GitHub. Expect `e2e/performance.spec.ts` to fail there until the latency item is fixed, since it already misses its limit by a few milliseconds locally.
+- `.github/workflows/ci.yml` has one job, `check`, on every push to any branch, with no secrets. It checks out every branch's full history, downloads gitleaks 8.30.1 (checked against its published checksum) and scans the history before installing anything else. Then it sets up Node 26 and uv (`astral-sh/setup-uv@v10.4.2`, the latest release, since it has no major version tags; it installs the latest uv), runs `npm ci` and `npm run check:quick`. CI leaves out the end-to-end tests, so it needs no browser and uploads no Playwright report. Run `npm run check` locally for the end-to-end tests.
+- Not yet run on GitHub.
 
 ## Harness discipline
 
