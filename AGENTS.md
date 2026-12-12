@@ -19,7 +19,7 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `npm run check` runs every check and fails if any fails: gitleaks, Prettier, ESLint and tsc for the frontend, ruff format, ruff check and ty for the backend, then the tests with at least 80% unit test coverage, including the end-to-end tests. Run it before you say a change is done.
 - `npm run check:quick` is the same without the end-to-end tests, for quick feedback while you work.
 - `npm run format` fixes the formatting of the frontend and the backend.
-- CI (`.github/workflows/ci.yml`) runs on every push to any branch: gitleaks over every branch's history first, then `npm run check:quick`, which leaves out the end-to-end tests. A second job, `e2e`, runs the end-to-end tests once that passes, and uploads the Playwright report when they fail.
+- CI (`.github/workflows/ci.yml`) runs on every push to any branch: gitleaks over every branch's history first, then `npm run check:quick`, which leaves out the end-to-end tests. A second job, `e2e`, runs the end-to-end tests once that passes, and uploads the Playwright report when they fail. A third, `docker`, builds the image from the `Dockerfile` at the same time, without pushing it.
 - Fix what the checks find. Don't loosen a rule, a limit or a setting, or add an ignore comment, without asking the user first.
 - ui-check runs against `npm run dev:test`, signed in as `test@example.com` with the password `test-password`. That mode needs no `.env` and never reaches Supabase.
 - An end-to-end test that depends on how the app loads, such as its speed, its first paint or what happens with scripts blocked, runs against the production build on port 5175, not the dev server. The dev server's tooling changes what such a test measures.
