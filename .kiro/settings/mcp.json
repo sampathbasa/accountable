@@ -6,6 +6,9 @@
         "@playwright/mcp@latest"
       ],
       "env": {}
+    },
+    "supabase": {
+      "url": "https://mcp.supabase.com/mcp?project_ref=yzagueywiudlmlkgxmob&read_only=true"
     }
   }
 }
