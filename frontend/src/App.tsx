@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { BrowserRouter, Route, Routes } from 'react-router';
 
 import { makeQueryClient } from './api/queryClient';
+import { SignedIn } from './auth/SignedIn';
 import { Layout } from './components/Layout';
 import { Toaster } from './components/Toaster';
 import { ContactPage } from './pages/ContactPage';
@@ -39,7 +40,9 @@ export function App() {
     <QueryClientProvider client={client}>
       <BrowserRouter>
         <Toaster>
-          <AppRoutes />
+          <SignedIn>
+            <AppRoutes />
+          </SignedIn>
         </Toaster>
       </BrowserRouter>
     </QueryClientProvider>

@@ -3,6 +3,7 @@ from sqlalchemy import delete, insert, update
 from sqlalchemy.engine import Connection
 
 from .. import clock, queries
+from ..auth import Person
 from ..db import Conn, activities, contacts, deals
 from ..schemas import MESSAGES, ActivityCreate, ActivityUpdate, field_error
 
@@ -22,7 +23,7 @@ def _check_links(conn: Connection, values: dict) -> None:
 
 
 @router.post("", status_code=201)
-def add_activity(body: ActivityCreate, conn: Conn) -> dict:
+def add_activity(body: ActivityCreate, conn: Conn, person: Person) -> dict:
     values = body.model_dump()
     _check_links(conn, values)
     if values["deal_id"] is not None and values["contact_id"] is None:
@@ -32,7 +33,9 @@ def add_activity(body: ActivityCreate, conn: Conn) -> dict:
         values["done"] = False
     now = clock.now_str()
     new_id = conn.execute(
-        insert(activities).values(**values, created_at=now, updated_at=now).returning(activities.c.id)
+        insert(activities)
+        .values(**values, created_at=now, updated_at=now, created_by=person, updated_by=person)
+        .returning(activities.c.id)
     ).scalar_one()
     reply = queries.activity(conn, new_id, clock.today())
     conn.commit()
@@ -40,7 +43,7 @@ def add_activity(body: ActivityCreate, conn: Conn) -> dict:
 
 
 @router.patch("/{activity_id}")
-def edit_activity(activity_id: int, body: ActivityUpdate, conn: Conn) -> dict:
+def edit_activity(activity_id: int, body: ActivityUpdate, conn: Conn, person: Person) -> dict:
     current = queries.get_row(conn, activities, activity_id)
     changes = body.patch()
     merged = {**current, **changes}
@@ -49,7 +52,9 @@ def edit_activity(activity_id: int, body: ActivityUpdate, conn: Conn) -> dict:
         changes["done"] = False
     if changes:
         conn.execute(
-            update(activities).where(activities.c.id == activity_id).values(**changes, updated_at=clock.now_str())
+            update(activities)
+            .where(activities.c.id == activity_id)
+            .values(**changes, updated_at=clock.now_str(), updated_by=person)
         )
     reply = queries.activity(conn, activity_id, clock.today())
     conn.commit()

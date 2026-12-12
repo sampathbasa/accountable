@@ -25,6 +25,8 @@ function activity(id: number, extra: Partial<Activity> = {}): TimelineItem {
       contact_name: 'Ada Moss',
       deal_name: 'Platform licence',
       overdue: false,
+      created_by: null,
+      updated_by: null,
       ...extra,
     },
   };

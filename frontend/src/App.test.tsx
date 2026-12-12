@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { App, AppRoutes } from './App';
 import type { Dashboard, Pipeline } from './api/types';
 import { Toaster } from './components/Toaster';
-import { makeTestClient, mockApi } from './test/utils';
+import { makeTestClient, mockApi, storeSession } from './test/utils';
 
 const DASHBOARD: Dashboard = {
   today: '2026-12-09',
@@ -77,6 +77,15 @@ describe('AppRoutes', () => {
 });
 
 describe('App', () => {
+  it('shows the sign-in screen when signed out, at the address asked for', () => {
+    window.history.pushState({}, '', '/deals');
+    storeSession(null);
+    render(<App />);
+
+    expect(screen.getByRole('heading', { name: 'Sign in' })).toBeInTheDocument();
+    expect(screen.queryByRole('navigation', { name: 'Sections' })).not.toBeInTheDocument();
+    expect(window.location.pathname).toBe('/deals');
+  });
   it('starts on the dashboard and moves between sections', async () => {
     window.history.pushState({}, '', '/');
     const calls = mockApi(API);

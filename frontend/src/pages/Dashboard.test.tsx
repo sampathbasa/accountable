@@ -18,6 +18,8 @@ const FOLLOW_UP: Activity = {
   contact_name: 'Ada Moss',
   deal_name: null,
   overdue: false,
+  created_by: null,
+  updated_by: null,
 };
 
 function dashboard(extra: Partial<DashboardData> = {}): DashboardData {

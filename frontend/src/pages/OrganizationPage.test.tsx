@@ -57,6 +57,19 @@ describe('OrganizationPage', () => {
     expect(screen.getByText('14 Mar 2026')).toBeInTheDocument();
   });
 
+  it('shows who added and last changed it', async () => {
+    setup({
+      'GET /api/organizations/1': detail({
+        created_by: 'test@example.com',
+        updated_by: 'alex@example.com',
+        updated_at: '2026-12-08T16:40:00',
+      }),
+    });
+    await heading();
+    expect(screen.getByText('Added by test@example.com, 14 Mar 2026')).toBeInTheDocument();
+    expect(screen.getByText('Last changed by alex@example.com, 8 Dec 2026')).toBeInTheDocument();
+  });
+
   it('lists its contacts and deals with links to them', async () => {
     setup();
     await heading();

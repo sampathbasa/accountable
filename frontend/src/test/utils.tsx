@@ -1,11 +1,43 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { MemoryRouter, Route, Routes, useLocation, useNavigationType } from 'react-router';
 import { vi } from 'vitest';
 
 import type { ContactRow, DealRow, OrganizationRow } from '../api/types';
+import { SESSION_KEY } from '../auth/session';
 import { Toaster } from '../components/Toaster';
+import { setTeamZone } from '../lib/dates';
+
+// The team's zone in every test, whatever zone the machine is in.
+setTeamZone('Europe/London');
+
+/**
+ * Puts a session in storage and tells the session module, as another tab's sign-in would.
+ * `null` signs out.
+ */
+export function storeSession(email: string | null) {
+  if (email === null) localStorage.removeItem(SESSION_KEY);
+  else {
+    // Far in the future, so fake clocks in tests never make it look expired.
+    const session = {
+      access_token: 'test-token',
+      refresh_token: 'test-refresh',
+      expires_at: 4_000_000_000,
+      email,
+    };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  }
+  // In act, so whatever is on screen shows the change before the test looks.
+  act(() => {
+    window.dispatchEvent(new StorageEvent('storage', { key: SESSION_KEY }));
+  });
+}
+
+/** Signs in as the default test person, unless someone is signed in already. */
+function ensureSignedIn() {
+  if (localStorage.getItem(SESSION_KEY) === null) storeSession('test@example.com');
+}
 
 export function makeTestClient() {
   return new QueryClient({
@@ -29,12 +61,15 @@ interface Options {
   route?: string;
   path?: string;
   client?: QueryClient;
+  /** Who is signed in. Defaults to test@example.com. `null` renders signed out. */
+  email?: string | null;
 }
 
 export function renderWithProviders(
   ui: ReactNode,
-  { route = '/', path = '*', client = makeTestClient() }: Options = {},
+  { route = '/', path = '*', client = makeTestClient(), email = 'test@example.com' }: Options = {},
 ) {
+  storeSession(email);
   const result = render(
     <QueryClientProvider client={client}>
       <MemoryRouter initialEntries={[route]}>
@@ -64,9 +99,11 @@ type Handler = (
 
 /**
  * Replaces fetch with handlers keyed "METHOD /api/path". Returns the calls made, in order.
- * Unknown requests answer 404 so a test notices them.
+ * Unknown requests answer 404 so a test notices them. Signs in as the test person first, unless
+ * someone is signed in already, since every call carries the token.
  */
 export function mockApi(handlers: Record<string, Handler | unknown>) {
+  ensureSignedIn();
   const calls: { method: string; path: string; body: unknown }[] = [];
   const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const method = (init?.method ?? 'GET').toUpperCase();
@@ -106,6 +143,8 @@ export function org(
     notes: null,
     created_at: STAMP,
     updated_at: STAMP,
+    created_by: null,
+    updated_by: null,
     contact_count: 0,
     open_deal_count: 0,
     open_value_cents: 0,
@@ -125,6 +164,8 @@ export function contact(id: number, name: string, extra: Partial<ContactRow> = {
     status: 'lead',
     created_at: STAMP,
     updated_at: STAMP,
+    created_by: null,
+    updated_by: null,
     ...extra,
   };
 }
@@ -144,6 +185,8 @@ export function deal(id: number, name: string, extra: Partial<DealRow> = {}): De
     position: 0,
     created_at: STAMP,
     updated_at: STAMP,
+    created_by: null,
+    updated_by: null,
     expected_cents: 10000,
     late: false,
     ...extra,

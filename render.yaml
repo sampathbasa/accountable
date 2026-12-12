@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: accountable
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      # Entered in Render's dashboard, never written here.
+      - key: DATABASE_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: TEAM_TIMEZONE
+        sync: false

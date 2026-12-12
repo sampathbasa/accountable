@@ -22,6 +22,8 @@ function activity(id: number, at: string, extra: Partial<Activity> = {}): Timeli
       contact_name: null,
       deal_name: null,
       overdue: false,
+      created_by: null,
+      updated_by: null,
       ...extra,
     },
   };

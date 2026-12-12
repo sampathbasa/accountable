@@ -104,6 +104,7 @@ const PAIRS: Pair[] = [
   { text: '--toast-text', background: '--toast-bg' },
   { text: '--toast-error-text', background: '--toast-error-bg' },
   { text: '--midnight', background: '--sea-green' },
+  { text: '--avatar-text', background: '--avatar-bg' },
   ...STAGES.flatMap((stage) => [
     { text: `--stage-${stage}-solid-text`, background: `--stage-${stage}-solid` },
     { text: `--stage-${stage}-badge-text`, background: `--stage-${stage}-badge` },

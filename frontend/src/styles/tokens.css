@@ -61,6 +61,8 @@
   --on-danger: #ffffff;
   --late-text: #c63a5c;
   --late-bg: rgba(239, 71, 111, 0.12);
+  --avatar-bg: var(--sea-green);
+  --avatar-text: var(--midnight);
 
   --button-primary-bg: #073b4c;
   --button-primary-hover: #0a4d63;
@@ -158,6 +160,8 @@
   --on-danger: #ffffff;
   --late-text: #f47d99;
   --late-bg: rgba(239, 71, 111, 0.2);
+  --avatar-bg: var(--sea-green);
+  --avatar-text: var(--midnight);
 
   --button-primary-bg: #cdd8db;
   --button-primary-hover: #e3eaec;

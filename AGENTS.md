@@ -21,6 +21,7 @@ Update `docs/STATUS.md` when you finish a piece of work
 - `npm run format` fixes the formatting of the frontend and the backend.
 - CI (`.github/workflows/ci.yml`) runs on every push to any branch: gitleaks over every branch's history first, then `npm run check:quick`, which leaves out the end-to-end tests. Those run only locally, with `npm run check`.
 - Fix what the checks find. Don't loosen a rule, a limit or a setting, or add an ignore comment, without asking the user first.
+- ui-check runs against `npm run dev:test`, signed in as `test@example.com` with the password `test-password`. That mode needs no `.env` and never reaches Supabase.
 - An end-to-end test that depends on how the app loads, such as its speed, its first paint or what happens with scripts blocked, runs against the production build on port 5175, not the dev server. The dev server's tooling changes what such a test measures.
 
 ## Editing files on Windows

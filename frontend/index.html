@@ -6,15 +6,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Accountable</title>
     <script>
-      // Runs before any style or app code, so a saved dark mode never flashes light (R13.3).
-      // Keep the key and value in step with src/lib/mode.ts.
+      // Runs before any style or app code, so the saved choice never flashes the other mode (R13.3).
+      // Keep the key and values in step with src/lib/mode.ts.
       try {
-        if (localStorage.getItem('accountable-mode') === 'dark') {
+        var choice = localStorage.getItem('accountable-mode');
+        var dark =
+          choice === 'dark' ||
+          (choice === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) {
           document.documentElement.dataset.mode = 'dark';
           document.documentElement.style.colorScheme = 'dark';
         }
       } catch {
-        // localStorage is blocked: stay in light mode.
+        // localStorage or matchMedia is blocked: stay in light mode.
       }
     </script>
   </head>

@@ -21,6 +21,8 @@ const NOTE: TimelineItem = {
     contact_name: 'Ada Moss',
     deal_name: 'Platform licence',
     overdue: false,
+    created_by: null,
+    updated_by: null,
   },
 };
 
@@ -65,6 +67,19 @@ const heading = () => screen.findByRole('heading', { level: 1, name: 'Platform l
 const location = () => screen.getByTestId('location');
 
 describe('DealPage', () => {
+  it('shows who added and last changed it, and who added each activity', async () => {
+    setup({
+      'GET /api/deals/3': detail({
+        created_by: 'test@example.com',
+        updated_by: 'alex@example.com',
+      }),
+    });
+    await heading();
+    expect(screen.getByText('Added by test@example.com, 1 Jan 2026')).toBeInTheDocument();
+    expect(screen.getByText('Last changed by alex@example.com, 1 Jan 2026')).toBeInTheDocument();
+    const timeline = screen.getByRole('region', { name: 'Timeline' });
+    expect(within(timeline).getByText('Added by Sample data')).toBeInTheDocument();
+  });
   it('shows the deal, its links and its timeline', async () => {
     setup();
     expect(screen.getByText('Loading')).toBeInTheDocument();
@@ -120,7 +135,9 @@ describe('DealPage', () => {
     });
     await heading();
     await userEvent.click(screen.getByRole('button', { name: 'Won' }));
-    await userEvent.click(await screen.findByRole('button', { name: 'Make Ada Moss a customer' }));
+    const offer = await screen.findByRole('button', { name: 'Make Ada Moss a customer' });
+    // Radix counts a new toast a moment after it renders, and until then its area ignores clicks.
+    await waitFor(() => userEvent.click(offer));
     expect(await screen.findByText('Ada Moss is now a customer')).toBeInTheDocument();
     expect(calls).toContainEqual({
       method: 'PATCH',

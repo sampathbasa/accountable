@@ -1,5 +1,7 @@
 The MVP is built from `docs/changes/mvp/plan.md`. Phases 0 to 8 are done and their tests pass; phase 9's sign-off by a person is still to do.
 
+The multi-user change (sign-in, search and a user menu) is being built from `docs/changes/multi-user/plan.md`, on the `multi-user` branch. See "Multi-user progress" below.
+
 ## How to run it
 
 One-time setup:
@@ -10,9 +12,26 @@ One-time setup:
 
 Then:
 
-- `npm run dev` starts the backend on port 8000 and the app on http://localhost:5173/, which opens in the browser. A new database is filled with the sample data on first start, at `data/accountable.db`.
-- `npm run seed` resets the database to the sample data. It's safe while the app is running; reload the page to see the result. `npm run seed -- --size large` builds the bigger performance dataset.
+- `npm run dev` starts the backend on port 8000 and the app on http://localhost:5173/, which opens in the browser. It uses Supabase, with the four settings in `.env` (see Settings below). A new Supabase database is filled with the sample data on first start.
+- `npm run dev:test` is the same in test mode: no `.env`, no internet, the local file `data/accountable.db`, and a test sign-in as `test@example.com` or `alex@example.com`, both with the password `test-password`. A new file is filled with the sample data on first start. ui-check uses this.
+- `npm run build` builds the frontend, and `npm start` runs the backend serving that build and the API on port 8000 (or `PORT`), as Render runs it. It reads `.env`.
+- `npm run seed` resets the local file `data/accountable.db` to the sample data. It never connects to Supabase. It's safe while the app is running; reload the page to see the result. `npm run seed -- --size large` builds the bigger performance dataset.
 - `npm test` runs the frontend unit tests, the backend tests and the end-to-end tests in Chrome, in that order, and fails if any test fails. The tests use their own databases (`data/e2e.db` and temp files) and never touch `data/accountable.db`. The end-to-end run takes about 15 minutes.
+
+## Settings, Supabase and Render
+
+Copy `.env.example` to `.env` (git-ignored) and fill in the four settings: `DATABASE_URL`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY` and `TEAM_TIMEZONE`. The same four go in Render's dashboard. The backend stops at start with a message naming any that is missing.
+
+In Supabase:
+
+1. Create a project. Under Project settings, JWT signing keys, check that it uses the asymmetric signing keys (ES256 or RS256). The backend checks tokens with the project's public keys, so the old shared secret won't work.
+2. Under Authentication, Users, add the people who may sign in. There is no sign-up or password reset in the app.
+3. Under Project settings, Database, Connection string, copy the **session pooler** string into `DATABASE_URL`. The direct connection needs IPv6, which Render doesn't offer.
+4. The publishable key is in Project settings, API keys.
+
+On Render: connect the repo and create the service from `render.yaml` (a Docker web service on the free plan), then enter the four settings. The free service stops after 15 minutes without requests, and the first request after that can take about a minute. A free Supabase project pauses after a week unused, and has to be restored in the Supabase dashboard before anyone can sign in.
+
+The database's tables are brought up to date every time the backend starts (`backend/app/migrations.py`). `data/accountable.before-multi-user.db` is a copy of the local file from before the first migration.
 
 ## Design (done)
 
@@ -37,6 +56,27 @@ Then:
 Tests: 136 backend, 115 frontend unit, and 26 end-to-end.
 
 Library versions: every library in plan 2.5.1 installed at the major the plan names, with no fallbacks: React 19.3, React Router 8.5, TanStack Query 5.108, TanStack Table 9.3, Recharts 3.11, dnd-kit core 6.3 and sortable 10.0, radix-ui 1.8, React Hook Form 7.93, Zod 4.6, date-fns 4.4, Vite 8.4, Vitest 5.1, TypeScript 7.0, Playwright 1.65. Backend: FastAPI 0.166, SQLAlchemy 2.1, Pydantic 2.14.
+
+## Multi-user progress
+
+Built from `docs/changes/multi-user/plan.md`. All three phases' code is in place in one go, not one commit per phase, and nothing is committed yet.
+
+- **Phase 0: partly done.** `data/accountable.db` is copied to `data/accountable.before-multi-user.db`. The baseline `npm run check` timed out after 15 minutes on this machine, so there are no before-counts. The Supabase steps (project, asymmetric signing keys, two people, session pooler string, `.env`) are for the user.
+- **Phase 1, sign-in and the database: built.** Backend: `settings.py`, `migrations.py`, `auth.py`, `stand_in_auth.py`, `static.py`, `routers/config.py`, Added by and Last changed by on the four record tables, `BigInteger` for `value_cents`, the team's time zone in `clock.py`, and the seed moving Postgres's ID sequences. Frontend: the config, the session with one shared renewal and tabs that share it, the sign-in screen, the token on every call, and Added by on the record pages and timelines. `Dockerfile`, `.dockerignore`, `render.yaml`, `.env.example`, `npm run dev:test`, `build` and `start`.
+- **Phase 2, search: built.** `search.py` and `GET /api/search`, `TopSearch`, `TopBar` and the layout with the top bar.
+- **Phase 3, the user menu: built.** `UserMenu` with Light, Dark and System, initials, the avatar colors, and the first paint following System. The sidebar's mode button and `ModeToggle` are gone, and `e2e/dark-mode.spec.ts` became `e2e/menu.spec.ts`.
+- **Phase 4, finish: to do.** The by-hand run against Supabase, the Render deploy, the sign-off and the review are for the user.
+
+Tests: the backend tests (pytest, apart from the performance tests) and 420 frontend unit tests pass. ESLint, tsc and ruff are clean. The new and changed end-to-end specs are being fixed; the full end-to-end suite hasn't run yet.
+
+Decisions made while building:
+
+- In test mode, `GET /api/config` gives the path `/api/test-auth` as the Supabase URL, not a full address. Behind Vite's proxy the backend sees its own host, so a full address would be cross-origin and the browser would refuse it.
+- SQLite connections start transactions with an explicit `BEGIN`, so a migration that fails part way leaves the file as it was. pysqlite doesn't start a transaction for `ALTER TABLE` on its own.
+- A move within a column sets Last changed by only on the moved deal, and only when its place changed. The other cards renumbered in either column keep theirs (R14.7).
+- The unknown-key log names the key ID and algorithm once each, never the token.
+- `DealPage.test.tsx` retries its click on the customer offer, since Radix counts a new toast a moment after it renders and its area ignores clicks until then.
+- Some unit tests run over the one-second limit on this machine: `TopBar.test.tsx` takes 2.2 s, and some `UserMenu` tests take up to 1.4 s. The user chose to leave them for CI to judge.
 
 ## Decisions made while building
 

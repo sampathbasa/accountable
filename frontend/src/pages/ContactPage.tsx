@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { contactDeleteCheck, deleteContact, useContact } from '../api/contacts';
+import { AddedBy } from '../components/AddedBy';
 import { StageBadge, StatusBadge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { ConfirmDelete } from '../components/ConfirmDelete';
@@ -65,6 +66,7 @@ export function ContactPage() {
                 { label: 'Phone', value: contact.phone },
               ]}
             />
+            <AddedBy record={contact} />
           </Panel>
         }
         right={

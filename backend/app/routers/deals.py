@@ -3,6 +3,7 @@ from sqlalchemy import insert, update
 from sqlalchemy.engine import Connection
 
 from .. import clock, deletes, positions, queries, rules
+from ..auth import Person
 from ..db import Conn, activities, contacts, deals, organizations, stage_changes
 from ..schemas import MESSAGES, DealCreate, DealMove, DealUpdate, field_error
 
@@ -47,6 +48,10 @@ def _offer_customer(conn: Connection, deal_id: int, entered_won: bool) -> dict |
     return None if contact["status"] == "customer" else contact
 
 
+def _mark_changed(conn: Connection, deal_id: int, person: str) -> None:
+    conn.execute(update(deals).where(deals.c.id == deal_id).values(updated_at=clock.now_str(), updated_by=person))
+
+
 def _reply(conn: Connection, deal_id: int, entered_won: bool) -> dict:
     row = queries.deal_row(conn, deal_id, clock.today())
     row["offer_customer"] = _offer_customer(conn, deal_id, entered_won)
@@ -59,7 +64,7 @@ def list_deals(conn: Conn) -> list[dict]:
 
 
 @router.post("", status_code=201)
-def add_deal(body: DealCreate, conn: Conn) -> dict:
+def add_deal(body: DealCreate, conn: Conn, person: Person) -> dict:
     values = body.model_dump()
     _check_links(conn, values)
     if values["probability"] is None:
@@ -68,7 +73,9 @@ def add_deal(body: DealCreate, conn: Conn) -> dict:
         values["close_date"] = clock.today().isoformat()
     now = clock.now_str()
     new_id = conn.execute(
-        insert(deals).values(**values, position=0, created_at=now, updated_at=now).returning(deals.c.id)
+        insert(deals)
+        .values(**values, position=0, created_at=now, updated_at=now, created_by=person, updated_by=person)
+        .returning(deals.c.id)
     ).scalar_one()
     _write_stage_change(conn, new_id, None, values["stage"])
     positions.put_on_top(conn, new_id, values["stage"])
@@ -88,7 +95,7 @@ def get_deal(deal_id: int, conn: Conn) -> dict:
 
 
 @router.patch("/{deal_id}")
-def edit_deal(deal_id: int, body: DealUpdate, conn: Conn) -> dict:
+def edit_deal(deal_id: int, body: DealUpdate, conn: Conn, person: Person) -> dict:
     deal = queries.get_row(conn, deals, deal_id)
     changes = body.patch()
     _check_links(conn, changes)
@@ -98,7 +105,9 @@ def edit_deal(deal_id: int, body: DealUpdate, conn: Conn) -> dict:
     if stage_changed:
         changes.update(_stage_change_values(new_stage, changes.get("probability")))
     if changes:
-        conn.execute(update(deals).where(deals.c.id == deal_id).values(**changes, updated_at=clock.now_str()))
+        conn.execute(
+            update(deals).where(deals.c.id == deal_id).values(**changes, updated_at=clock.now_str(), updated_by=person)
+        )
     if stage_changed:
         _write_stage_change(conn, deal_id, old_stage, new_stage)
         positions.put_on_top(conn, deal_id, new_stage)
@@ -109,7 +118,7 @@ def edit_deal(deal_id: int, body: DealUpdate, conn: Conn) -> dict:
 
 
 @router.post("/{deal_id}/move")
-def move_deal(deal_id: int, body: DealMove, conn: Conn) -> dict:
+def move_deal(deal_id: int, body: DealMove, conn: Conn, person: Person) -> dict:
     deal = queries.get_row(conn, deals, deal_id)
     old_stage = deal["stage"]
     stage_changed = body.stage != old_stage
@@ -118,7 +127,7 @@ def move_deal(deal_id: int, body: DealMove, conn: Conn) -> dict:
         conn.execute(
             update(deals)
             .where(deals.c.id == deal_id)
-            .values(**_stage_change_values(body.stage), updated_at=clock.now_str())
+            .values(**_stage_change_values(body.stage), updated_at=clock.now_str(), updated_by=person)
         )
         _write_stage_change(conn, deal_id, old_stage, body.stage)
         positions.place_for_move(conn, deal_id, body.stage, body.index, today)
@@ -126,6 +135,8 @@ def move_deal(deal_id: int, body: DealMove, conn: Conn) -> dict:
         changed = True
     else:
         changed = positions.place_for_move(conn, deal_id, body.stage, body.index, today)
+        if changed:
+            _mark_changed(conn, deal_id, person)
     reply = _reply(conn, deal_id, entered_won=stage_changed and body.stage == "won")
     if changed:
         conn.commit()

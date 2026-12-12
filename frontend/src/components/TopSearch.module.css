@@ -1,0 +1,110 @@
+.wrapper {
+  position: relative;
+  width: 400px;
+}
+
+.box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 14px;
+  background: var(--field-bg);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-panel);
+  color: var(--text-secondary);
+}
+
+.box:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 0;
+}
+
+.box input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  outline: none;
+}
+
+.popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: 480px;
+  max-height: 480px;
+  margin-top: 6px;
+  padding: 6px;
+  overflow-y: auto;
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow: var(--shadow-menu);
+  z-index: 50;
+}
+
+.popup[hidden] {
+  display: none;
+}
+
+.groupLabel {
+  padding: 8px 10px 4px;
+  font-size: var(--size-label);
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.result,
+.more {
+  display: flex;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.result {
+  flex-direction: column;
+  justify-content: center;
+  height: 44px;
+  padding: 0 10px;
+}
+
+.more {
+  align-items: center;
+  height: 34px;
+  padding: 0 10px;
+  color: var(--link);
+  font-weight: 600;
+}
+
+.result[data-active],
+.more[data-active],
+.result:hover,
+.more:hover {
+  background: var(--hover);
+}
+
+.name,
+.detailText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name strong {
+  font-weight: 600;
+}
+
+.detail {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--size-label);
+  color: var(--text-secondary);
+}
+
+.empty {
+  margin: 0;
+  padding: 12px 10px;
+  color: var(--text-secondary);
+}

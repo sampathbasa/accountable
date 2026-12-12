@@ -11,9 +11,26 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { App } from './App';
+import { loadConfig } from './api/config';
+import { NETWORK_MESSAGE } from './api/client';
+import { EmptyState } from './components/EmptyState';
+import { setTeamZone } from './lib/dates';
+import { startTheme } from './lib/mode';
 
-createRoot(document.getElementById('root')!).render(
-  <StrictMode>
-    <App />
-  </StrictMode>,
-);
+async function start() {
+  const root = createRoot(document.getElementById('root')!);
+  try {
+    setTeamZone((await loadConfig()).team_timezone);
+  } catch {
+    root.render(<EmptyState title={NETWORK_MESSAGE} />);
+    return;
+  }
+  startTheme();
+  root.render(
+    <StrictMode>
+      <App />
+    </StrictMode>,
+  );
+}
+
+void start();

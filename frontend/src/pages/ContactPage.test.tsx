@@ -21,6 +21,8 @@ const CALL: TimelineItem = {
     contact_name: 'Ada Moss',
     deal_name: 'Platform licence',
     overdue: false,
+    created_by: null,
+    updated_by: null,
   },
 };
 
@@ -61,6 +63,12 @@ function setup(handlers: Record<string, unknown> = {}, route = '/contacts/5') {
 const heading = () => screen.findByRole('heading', { level: 1, name: 'Ada Moss' });
 
 describe('ContactPage', () => {
+  it('shows who added and last changed it, with Sample data for nobody', async () => {
+    setup({ 'GET /api/contacts/5': detail({ updated_by: 'alex@example.com' }) });
+    await heading();
+    expect(screen.getByText('Added by Sample data, 1 Jan 2026')).toBeInTheDocument();
+    expect(screen.getByText('Last changed by alex@example.com, 1 Jan 2026')).toBeInTheDocument();
+  });
   it('shows the contact with links to their organization, email and deals', async () => {
     setup();
     expect(screen.getByText('Loading')).toBeInTheDocument();

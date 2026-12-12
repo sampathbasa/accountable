@@ -19,6 +19,8 @@ function followUp(id: number, date: string, extra: Partial<Activity> = {}): Acti
     contact_name: null,
     deal_name: null,
     overdue: false,
+    created_by: null,
+    updated_by: null,
     ...extra,
   };
 }

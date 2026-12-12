@@ -1,9 +1,9 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { mockApi } from '../test/utils';
+import { mockApi, storeSession } from '../test/utils';
 import { NETWORK_MESSAGE } from './client';
 import { useDashboard } from './dashboard';
 import { invalidateAfterChange, makeQueryClient } from './queryClient';
@@ -20,8 +20,18 @@ function renderDashboard() {
   return { result, client };
 }
 
-// Retries wait 500 ms each, so give waitFor room on a slow machine.
-const RETRIES = { timeout: 10_000 };
+/** Retries wait 500 ms each. A fake clock skips the waits, so each test stays well under a second. */
+async function skipRetryWaits() {
+  for (let retry = 0; retry < 3; retry++) await act(() => vi.advanceTimersByTimeAsync(500));
+}
+
+beforeEach(() => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
 
 describe('makeQueryClient', () => {
   it('fetches the dashboard', async () => {
@@ -37,7 +47,8 @@ describe('makeQueryClient', () => {
       'GET /api/dashboard': () => (++attempts === 1 ? { status: 502 } : { body: DASHBOARD }),
     });
     const { result } = renderDashboard();
-    await waitFor(() => expect(result.current.data).toEqual(DASHBOARD), RETRIES);
+    await skipRetryWaits();
+    await waitFor(() => expect(result.current.data).toEqual(DASHBOARD));
     expect(attempts).toBe(2);
   });
 
@@ -46,7 +57,8 @@ describe('makeQueryClient', () => {
       'GET /api/dashboard': () => ({ status: 500, body: { message: 'Database is locked' } }),
     });
     const { result } = renderDashboard();
-    await waitFor(() => expect(result.current.isError).toBe(true), RETRIES);
+    await skipRetryWaits();
+    await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error?.message).toBe('Database is locked');
     expect(calls).toHaveLength(4);
   });
@@ -64,7 +76,8 @@ describe('makeQueryClient', () => {
   it('reports an unreachable backend after the retries', async () => {
     const calls = mockApi({ 'GET /api/dashboard': () => ({ status: 504 }) });
     const { result } = renderDashboard();
-    await waitFor(() => expect(result.current.isError).toBe(true), RETRIES);
+    await skipRetryWaits();
+    await waitFor(() => expect(result.current.isError).toBe(true));
     expect(result.current.error?.message).toBe(NETWORK_MESSAGE);
     expect(calls).toHaveLength(4);
   });
@@ -79,5 +92,29 @@ describe('invalidateAfterChange', () => {
     await invalidateAfterChange(client);
 
     expect(calls).toHaveLength(2);
+  });
+});
+
+describe('sharing and signing out', () => {
+  it('reloads when the tab is shown again, so changes by others show', async () => {
+    const calls = mockApi({ 'GET /api/dashboard': DASHBOARD });
+    const { result } = renderDashboard();
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    act(() => {
+      window.dispatchEvent(new Event('visibilitychange'));
+    });
+
+    await waitFor(() => expect(calls).toHaveLength(2));
+  });
+
+  it("clears what was loaded when the session ends, so the next person can't see it", async () => {
+    mockApi({ 'GET /api/dashboard': DASHBOARD });
+    const { result, client } = renderDashboard();
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    storeSession(null);
+
+    expect(client.getQueryCache().getAll()).toEqual([]);
   });
 });

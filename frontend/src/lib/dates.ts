@@ -3,8 +3,36 @@
 // which is UTC and lands on the wrong day west of UTC.
 import { addDays, differenceInCalendarDays, format, isValid, parseISO, startOfDay } from 'date-fns';
 
+// "Today" is the team's today, not the browser's, so people in other zones see the same late
+// badges and dates as the backend. Stored date-times are already team wall times, so formatting
+// them needs no zone. Until main.tsx sets the zone, the browser's own is used.
+let clock = makeClock(undefined);
+
+function makeClock(zone: string | undefined) {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: zone,
+    year: 'numeric',
+    month: 'numeric',
+    day: 'numeric',
+    hour: 'numeric',
+    minute: 'numeric',
+    hourCycle: 'h23',
+  });
+}
+
+export function setTeamZone(zone: string): void {
+  clock = makeClock(zone);
+}
+
+/** The team's wall clock at this moment, as a local Date, so date-fns can format it. */
+function teamWallTime(moment: Date): Date {
+  const parts = new Map(clock.formatToParts(moment).map((p) => [p.type, Number(p.value)]));
+  const get = (type: Intl.DateTimeFormatPartTypes) => parts.get(type) ?? 0;
+  return new Date(get('year'), get('month') - 1, get('day'), get('hour'), get('minute'));
+}
+
 export function today(): Date {
-  return startOfDay(new Date());
+  return startOfDay(teamWallTime(new Date()));
 }
 
 export function toISODate(d: Date): string {
@@ -16,7 +44,7 @@ export function todayISO(): string {
 }
 
 export function nowLocalDateTime(): string {
-  return format(new Date(), "yyyy-MM-dd'T'HH:mm");
+  return format(teamWallTime(new Date()), "yyyy-MM-dd'T'HH:mm");
 }
 
 export function addDaysISO(iso: string, days: number): string {
@@ -49,7 +77,7 @@ export function formatTime(iso: string): string {
 /** `Today 14:30`, `Yesterday 16:10`, or `7 Dec 2026 10:05`. */
 export function formatWhen(iso: string, now: Date = new Date()): string {
   const when = parseISO(iso);
-  const days = differenceInCalendarDays(startOfDay(now), startOfDay(when));
+  const days = differenceInCalendarDays(startOfDay(teamWallTime(now)), startOfDay(when));
   const time = format(when, 'HH:mm');
   if (days === 0) return `Today ${time}`;
   if (days === 1) return `Yesterday ${time}`;

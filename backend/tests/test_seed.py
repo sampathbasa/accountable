@@ -8,9 +8,12 @@ from fastapi.testclient import TestClient
 from sqlalchemy import select
 
 from backend.app import seed
-from backend.app.db import activities, contacts, create_tables, deals, make_engine, organizations, stage_changes
+from backend.app.db import activities, contacts, deals, make_engine, organizations, stage_changes
 from backend.app.main import create_app
+from backend.app.migrations import migrate
 from backend.app.rules import is_late, is_overdue, is_upcoming, last_12_months
+
+from . import tokens
 
 TODAY = date(2026, 12, 9)
 
@@ -172,28 +175,33 @@ def test_reset_with_another_connection_open(tmp_path):
     other.dispose()
 
 
-def test_new_file_is_seeded_on_start(tmp_path):
-    path = tmp_path / "fresh" / "app.db"
-    app = create_app(path)
-    assert len(TestClient(app).get("/api/deals").json()) == 80
+def started(path, settings):
+    app = create_app(path, settings)
+    tokens.use_test_keys(app)
+    return app, TestClient(app, headers=tokens.bearer())
+
+
+def test_new_file_is_seeded_on_start(tmp_path, settings):
+    app, client = started(tmp_path / "fresh" / "app.db", settings)
+    assert len(client.get("/api/deals").json()) == 80
     app.state.engine.dispose()
 
 
-def test_empty_file_is_seeded_on_start(tmp_path):
+def test_empty_file_is_seeded_on_start(tmp_path, settings):
     path = tmp_path / "empty.db"
     path.touch()
-    app = create_app(path)
-    assert len(TestClient(app).get("/api/deals").json()) == 80
+    app, client = started(path, settings)
+    assert len(client.get("/api/deals").json()) == 80
     app.state.engine.dispose()
 
 
-def test_database_with_tables_is_left_alone(tmp_path):
+def test_database_with_tables_is_left_alone(tmp_path, settings):
     path = tmp_path / "existing.db"
     engine = make_engine(path)
-    create_tables(engine)
+    migrate(engine)
     engine.dispose()
-    app = create_app(path)
-    assert TestClient(app).get("/api/deals").json() == []
+    app, client = started(path, settings)
+    assert client.get("/api/deals").json() == []
     app.state.engine.dispose()
 
 
@@ -201,3 +209,24 @@ def test_large_size(tmp_path):
     engine = make_engine(tmp_path / "large.db")
     result = seed.reset(engine, TODAY, size="large")
     assert (result["organizations"], result["contacts"], result["deals"], result["activities"]) == (100, 300, 200, 1000)
+
+
+def test_sample_records_have_nobody_as_who_added_them(tmp_path):
+    engine = seeded(tmp_path)
+    data = snapshot(engine)
+    for table in ("organizations", "contacts", "deals", "activities"):
+        assert all(row["created_by"] is None and row["updated_by"] is None for row in data[table])
+
+
+def test_seed_ignores_database_url(tmp_path, monkeypatch):
+    monkeypatch.setenv("DATABASE_URL", "postgresql://someone:secret@db.invalid/postgres")
+    monkeypatch.setenv("ACCOUNTABLE_DB", str(tmp_path / "local.db"))
+    seed.main([])
+    assert (tmp_path / "local.db").exists()
+
+
+def test_id_sequences_are_moved_only_on_postgres(tmp_path, monkeypatch):
+    moved = []
+    monkeypatch.setattr(seed, "_move_id_sequences", lambda conn: moved.append(conn.dialect.name))
+    seeded(tmp_path)
+    assert moved == []

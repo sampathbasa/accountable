@@ -1,7 +1,8 @@
 """Sample data (plan 2.4).
 
-`python -m backend.app.seed [--size large]` resets the database at ACCOUNTABLE_DB
-(default data/accountable.db). Every name here is invented.
+`python -m backend.app.seed [--size large]` resets the local SQLite database at ACCOUNTABLE_DB
+(default data/accountable.db). It never connects to DATABASE_URL, so it can't wipe the team's
+data (decision 23). Every name here is invented.
 """
 
 import argparse
@@ -12,10 +13,12 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from sqlalchemy import delete, func, insert, select
-from sqlalchemy.engine import Engine
+from sqlalchemy.engine import Connection, Engine
 
 from . import clock, rules
-from .db import activities, contacts, create_tables, deals, make_engine, organizations, stage_changes
+from .db import activities, contacts, deals, make_engine, organizations, stage_changes
+from .migrations import migrate
+from .settings import local_database_path
 
 RANDOM_SEED = 20261209
 
@@ -729,13 +732,24 @@ TABLES_IN_INSERT_ORDER = (organizations, contacts, deals, stage_changes, activit
 def reset(engine: Engine, today: date, size: str = "normal") -> dict[str, int]:
     """Replaces every row with the sample data, in one transaction. Never deletes the file."""
     data = build(today, size)
-    create_tables(engine)
+    migrate(engine)
     with engine.begin() as conn:
         for table in reversed(TABLES_IN_INSERT_ORDER):
             conn.execute(delete(table))
         for table in TABLES_IN_INSERT_ORDER:
             conn.execute(insert(table), data[table.name])
+        if conn.dialect.name == "postgresql":
+            _move_id_sequences(conn)
     return counts(engine)
+
+
+def _move_id_sequences(conn: Connection) -> None:
+    """Postgres counts IDs itself, and doesn't notice the fixed IDs inserted above. Without this
+    the next record added would get ID 1 and collide."""
+    for table in TABLES_IN_INSERT_ORDER:
+        highest = select(func.max(table.c.id)).scalar_subquery()
+        sequence = func.pg_get_serial_sequence(table.name, "id")
+        conn.execute(select(func.setval(sequence, func.coalesce(highest, 0) + 1, False)))
 
 
 def counts(engine: Engine) -> dict[str, int]:
@@ -744,12 +758,10 @@ def counts(engine: Engine) -> dict[str, int]:
 
 
 def main(argv: list[str] | None = None) -> None:
-    from .main import database_path
-
     parser = argparse.ArgumentParser(description="Reset the Accountable database to the sample data.")
     parser.add_argument("--size", choices=["normal", "large"], default="normal")
     args = parser.parse_args(argv)
-    path = database_path()
+    path = local_database_path()
     engine = make_engine(path)
     result = reset(engine, clock.today(), args.size)
     engine.dispose()

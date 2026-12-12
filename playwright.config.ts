@@ -23,7 +23,8 @@ export default defineConfig({
     {
       command:
         'uv run python -m backend.app.seed && uv run uvicorn --factory backend.app.main:create_app --port 8001 --log-level warning',
-      env: { ACCOUNTABLE_DB: E2E_DB },
+      // Test mode never reads .env or DATABASE_URL, so no test run can reach the team's data.
+      env: { ACCOUNTABLE_DB: E2E_DB, ACCOUNTABLE_TEST_AUTH: '1', TEAM_TIMEZONE: 'Europe/London' },
       url: 'http://127.0.0.1:8001/api/health',
       reuseExistingServer: false,
       timeout: 120_000,

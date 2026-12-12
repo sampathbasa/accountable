@@ -20,6 +20,8 @@ function row(d: CaseDeal, stage: Stage, position: number, today: string): DealRo
     position,
     created_at: '2026-01-01T09:00:00',
     updated_at: '2026-01-01T09:00:00',
+    created_by: null,
+    updated_by: null,
     expected_cents: expectedCents(d.value_cents, d.probability),
     late: isLate(stage, d.close_date, today),
   };

@@ -1,0 +1,50 @@
+.page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100%;
+  padding: 24px;
+}
+
+.panel {
+  width: 400px;
+  max-width: 100%;
+  padding: 32px;
+  background: var(--panel);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-panel);
+}
+
+.tagline {
+  margin: 6px 0 28px;
+  padding: 0 10px;
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+.title {
+  margin-bottom: 16px;
+  font-size: var(--size-section);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.failure {
+  font-size: var(--size-label);
+  color: var(--danger-text);
+}
+
+.submit {
+  width: 100%;
+}
+
+.note {
+  margin-top: 16px;
+  font-size: var(--size-label);
+}

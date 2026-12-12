@@ -1,0 +1,9 @@
+.addedBy {
+  font-size: var(--size-label);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.block {
+  margin-top: 16px;
+}

@@ -9,18 +9,21 @@ from backend.app import seed
 from backend.app.clock import today
 from backend.app.main import create_app
 
+from . import tokens
+
 pytestmark = pytest.mark.performance
 
 PATHS = ["/api/organizations", "/api/contacts", "/api/deals", "/api/dashboard", "/api/pipeline"]
 
 
 @pytest.fixture
-def large_client(tmp_path):
+def large_client(tmp_path, settings):
     path = tmp_path / "large.db"
     path.touch()
-    app = create_app(path)
+    app = create_app(path, settings)
+    tokens.use_test_keys(app)
     seed.reset(app.state.engine, today(), size="large")
-    yield TestClient(app)
+    yield TestClient(app, headers=tokens.bearer())
     app.state.engine.dispose()
 
 

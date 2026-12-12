@@ -2,6 +2,7 @@ from fastapi import APIRouter, Response
 from sqlalchemy import insert, select, update
 
 from .. import clock, deletes, queries
+from ..auth import Person
 from ..db import Conn, contacts, deals, organizations
 from ..schemas import OrganizationCreate, OrganizationUpdate
 
@@ -23,10 +24,12 @@ def list_organizations(conn: Conn) -> list[dict]:
 
 
 @router.post("", status_code=201)
-def add_organization(body: OrganizationCreate, conn: Conn) -> dict:
+def add_organization(body: OrganizationCreate, conn: Conn, person: Person) -> dict:
     now = clock.now_str()
     new_id = conn.execute(
-        insert(organizations).values(**body.model_dump(), created_at=now, updated_at=now).returning(organizations.c.id)
+        insert(organizations)
+        .values(**body.model_dump(), created_at=now, updated_at=now, created_by=person, updated_by=person)
+        .returning(organizations.c.id)
     ).scalar_one()
     org = queries.get_row(conn, organizations, new_id)
     conn.commit()
@@ -43,14 +46,14 @@ def get_organization(organization_id: int, conn: Conn) -> dict:
 
 
 @router.patch("/{organization_id}")
-def edit_organization(organization_id: int, body: OrganizationUpdate, conn: Conn) -> dict:
+def edit_organization(organization_id: int, body: OrganizationUpdate, conn: Conn, person: Person) -> dict:
     queries.get_row(conn, organizations, organization_id)
     changes = body.patch()
     if changes:
         conn.execute(
             update(organizations)
             .where(organizations.c.id == organization_id)
-            .values(**changes, updated_at=clock.now_str())
+            .values(**changes, updated_at=clock.now_str(), updated_by=person)
         )
     org = queries.get_row(conn, organizations, organization_id)
     conn.commit()

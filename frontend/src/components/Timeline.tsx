@@ -7,6 +7,7 @@ import type { Activity, TimelineItem } from '../api/types';
 import { formatDate, formatWhen } from '../lib/dates';
 import { STAGE_LABELS } from '../lib/stages';
 import { ActivityForm, type ActivityContext } from './ActivityForm';
+import { AddedBy } from './AddedBy';
 import { Button } from './Button';
 import { EmptyState } from './EmptyState';
 import { Panel } from './Panel';
@@ -158,6 +159,7 @@ function ActivityItem({ activity, show, onEdit, onDelete, onDone }: ItemProps) {
           )}
           {formatWhen(activity.occurred_at)}
         </p>
+        <AddedBy record={activity} brief />
         {activity.follow_up_date && (
           <label className={`${styles.followUp} ${activity.overdue ? styles.overdue : ''}`}>
             <input

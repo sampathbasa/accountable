@@ -21,6 +21,8 @@ function activity(id: number, at: string, extra: Partial<Activity> = {}): Timeli
       contact_name: 'Ada Moss',
       deal_name: 'Platform licence',
       overdue: false,
+      created_by: null,
+      updated_by: null,
       ...extra,
     },
   };
@@ -60,6 +62,14 @@ function setup(items = ITEMS) {
 }
 
 describe('Timeline', () => {
+  it('says who added each activity, and Sample data for nobody', () => {
+    setup([
+      activity(1, '2026-12-08T10:00:00', { created_by: 'test@example.com' }),
+      activity(2, '2026-12-07T10:00:00'),
+    ]);
+    expect(screen.getByText('Added by test@example.com')).toBeInTheDocument();
+    expect(screen.getByText('Added by Sample data')).toBeInTheDocument();
+  });
   it('lists items newest first as given', () => {
     setup();
     const items = within(screen.getByRole('list', { name: 'Timeline items' })).getAllByRole(

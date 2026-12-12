@@ -1,12 +1,14 @@
 import { QueryClient } from '@tanstack/react-query';
 
+import { onSessionEnd } from '../auth/session';
 import { ApiError } from './client';
 
 export function makeQueryClient(): QueryClient {
-  return new QueryClient({
+  const client = new QueryClient({
     defaultOptions: {
       queries: {
         staleTime: 0,
+        // Also fires when the tab becomes visible again, so a change by someone else shows (R14.12).
         refetchOnWindowFocus: true,
         // Covers the backend starting a moment after the browser opens. A 4xx won't change on retry.
         retry: (failures, error) =>
@@ -16,6 +18,9 @@ export function makeQueryClient(): QueryClient {
       mutations: { retry: false },
     },
   });
+  // Nothing one person loaded may show for the next (R14.5).
+  onSessionEnd(() => client.clear());
+  return client;
 }
 
 /**

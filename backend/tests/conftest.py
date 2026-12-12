@@ -2,14 +2,20 @@
 
 import json
 import os
+import socket
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import insert
 
-from backend.app.db import activities, contacts, create_tables, deals, make_engine, organizations, stage_changes
+from backend.app import main
+from backend.app.db import activities, contacts, deals, make_engine, organizations, stage_changes
 from backend.app.main import create_app
+from backend.app.migrations import migrate
+from backend.app.settings import Settings
+
+from . import tokens
 
 ROOT = Path(__file__).resolve().parents[2]
 TESTDATA = ROOT / "testdata"
@@ -25,9 +31,48 @@ def load_cases(name: str):
 
 
 @pytest.fixture(autouse=True)
+def isolated_settings(monkeypatch):
+    """No test reads `.env` or the real settings, and the team's zone is London (R1.6)."""
+    for name in ("DATABASE_URL", "SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY", "ACCOUNTABLE_TEST_AUTH"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("TEAM_TIMEZONE", "Europe/London")
+
+
+@pytest.fixture(autouse=True)
+def no_built_frontend(monkeypatch, tmp_path):
+    """A frontend/dist left by a build mustn't change what the API tests see."""
+    monkeypatch.setattr(main, "FRONTEND_DIST", tmp_path / "no-dist")
+
+
+@pytest.fixture(autouse=True)
+def no_outside_connections(monkeypatch):
+    """A test that tries to reach Supabase, or anything but this computer, fails."""
+    real_connect = socket.socket.connect
+
+    def local_only(self, address, *args, **kwargs):
+        if self.family == getattr(socket, "AF_UNIX", None):
+            return real_connect(self, address, *args, **kwargs)
+        if address[0] not in ("127.0.0.1", "::1", "localhost"):
+            raise AssertionError(f"A test tried to connect to {address[0]}")
+        return real_connect(self, address, *args, **kwargs)
+
+    monkeypatch.setattr(socket.socket, "connect", local_only)
+
+
+@pytest.fixture(autouse=True)
 def fixed_today(monkeypatch):
     monkeypatch.setenv("ACCOUNTABLE_TODAY", TODAY)
     monkeypatch.delenv("ACCOUNTABLE_DB", raising=False)
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return Settings(
+        database="unused",
+        supabase_url="https://project.supabase.test",
+        supabase_publishable_key="publishable-key",
+        team_timezone="Europe/London",
+    )
 
 
 @pytest.fixture
@@ -35,21 +80,29 @@ def db_path(tmp_path) -> Path:
     path = tmp_path / "test.db"
     # A database that already has its tables isn't seeded, so tests start empty.
     engine = make_engine(path)
-    create_tables(engine)
+    migrate(engine)
     engine.dispose()
     return path
 
 
 @pytest.fixture
-def app(db_path):
-    app = create_app(db_path)
+def app(db_path, settings):
+    app = create_app(db_path, settings)
+    tokens.use_test_keys(app)
     yield app
     app.state.engine.dispose()
 
 
 @pytest.fixture
 def client(app) -> TestClient:
-    return TestClient(app)
+    """Signed in as test@example.com."""
+    return TestClient(app, headers=tokens.bearer())
+
+
+@pytest.fixture
+def client_as(app):
+    """A function giving a client signed in as the person with the email it's given."""
+    return lambda email: TestClient(app, headers=tokens.bearer(email))
 
 
 @pytest.fixture

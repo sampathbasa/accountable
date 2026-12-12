@@ -6,6 +6,7 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 from sqlalchemy import (
+    BigInteger,
     Boolean,
     CheckConstraint,
     Column,
@@ -13,6 +14,7 @@ from sqlalchemy import (
     Index,
     Integer,
     MetaData,
+    String,
     Table,
     Text,
     create_engine,
@@ -26,11 +28,22 @@ from .rules import ACTIVITY_TYPES, CONTACT_STATUSES, MAX_VALUE_CENTS, STAGES
 
 metadata = MetaData()
 
+# The longest an email can be.
+EMAIL_LENGTH = 320
+
 
 def _timestamps() -> list[Column]:
     return [
         Column("created_at", Text, nullable=False),
         Column("updated_at", Text, nullable=False),
+    ]
+
+
+def _who() -> list[Column]:
+    """The emails of who added and who last changed the record. Null for the sample data (R14.7)."""
+    return [
+        Column("created_by", String(EMAIL_LENGTH)),
+        Column("updated_by", String(EMAIL_LENGTH)),
     ]
 
 
@@ -43,6 +56,7 @@ organizations = Table(
     Column("industry", Text),
     Column("notes", Text),
     *_timestamps(),
+    *_who(),
 )
 
 contacts = Table(
@@ -56,6 +70,7 @@ contacts = Table(
     Column("organization_id", Integer, ForeignKey("organizations.id"), index=True),
     Column("status", Text, nullable=False),
     *_timestamps(),
+    *_who(),
 )
 contacts.append_constraint(CheckConstraint(contacts.c.status.in_(CONTACT_STATUSES), name="contact_status"))
 
@@ -67,11 +82,12 @@ deals = Table(
     Column("organization_id", Integer, ForeignKey("organizations.id"), nullable=False, index=True),
     Column("main_contact_id", Integer, ForeignKey("contacts.id"), index=True),
     Column("stage", Text, nullable=False),
-    Column("value_cents", Integer, nullable=False),
+    Column("value_cents", BigInteger, nullable=False),
     Column("probability", Integer, nullable=False),
     Column("close_date", Text),
     Column("position", Integer, nullable=False),
     *_timestamps(),
+    *_who(),
 )
 deals.append_constraint(CheckConstraint(deals.c.stage.in_(STAGES), name="deal_stage"))
 deals.append_constraint(CheckConstraint(deals.c.value_cents.between(0, MAX_VALUE_CENTS), name="deal_value"))
@@ -90,6 +106,7 @@ activities = Table(
     Column("follow_up_date", Text),
     Column("done", Boolean, nullable=False, default=False, server_default=false()),
     *_timestamps(),
+    *_who(),
 )
 activities.append_constraint(CheckConstraint(activities.c.type.in_(ACTIVITY_TYPES), name="activity_type"))
 activities.append_constraint(
@@ -113,7 +130,9 @@ Index("ix_stage_changes_deal_changed", stage_changes.c.deal_id, stage_changes.c.
 
 
 def _set_pragmas(dbapi_connection, _record) -> None:
-    # SQLAlchemy Core has no construct for pragmas, so these are the only SQL strings.
+    # SQLAlchemy Core has no construct for pragmas, so these and BEGIN are the only SQL strings
+    # apart from the migrations' ALTER TABLE.
+    dbapi_connection.isolation_level = None  # So `_begin` decides when a transaction starts.
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA foreign_keys=ON")
     cursor.execute("PRAGMA journal_mode=WAL")
@@ -121,16 +140,30 @@ def _set_pragmas(dbapi_connection, _record) -> None:
     cursor.close()
 
 
-def make_engine(path: str | Path) -> Engine:
-    path = Path(path)
+def _begin(connection) -> None:
+    # pysqlite doesn't start a transaction for DDL, so a failed migration would stay half done.
+    connection.exec_driver_sql("BEGIN")
+
+
+def _sqlite_engine(path: Path) -> Engine:
     path.parent.mkdir(parents=True, exist_ok=True)
     engine = create_engine(f"sqlite:///{path}", connect_args={"check_same_thread": False})
     event.listen(engine, "connect", _set_pragmas)
+    event.listen(engine, "begin", _begin)
     return engine
 
 
-def create_tables(engine: Engine) -> None:
-    metadata.create_all(engine)
+def _postgres_engine(url: str) -> Engine:
+    # A small pool suits the free plans' connection limits. The pre-ping and recycle replace
+    # connections that went away while a free service slept.
+    return create_engine(url, pool_size=3, max_overflow=2, pool_pre_ping=True, pool_recycle=30 * 60)
+
+
+def make_engine(database: str | Path) -> Engine:
+    """A Postgres URL, or the path of a SQLite file."""
+    if isinstance(database, str) and database.startswith("postgresql"):
+        return _postgres_engine(database)
+    return _sqlite_engine(Path(database))
 
 
 def get_conn(request: Request) -> Iterator[Connection]:

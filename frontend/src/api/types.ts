@@ -12,6 +12,8 @@ export interface Organization {
   notes: string | null;
   created_at: string;
   updated_at: string;
+  created_by: string | null;
+  updated_by: string | null;
 }
 
 export interface OrganizationRow extends Organization {
@@ -30,6 +32,8 @@ export interface Contact {
   status: ContactStatus;
   created_at: string;
   updated_at: string;
+  created_by: string | null;
+  updated_by: string | null;
 }
 
 export interface ContactRow extends Contact {
@@ -48,6 +52,8 @@ export interface Deal {
   position: number;
   created_at: string;
   updated_at: string;
+  created_by: string | null;
+  updated_by: string | null;
 }
 
 export interface DealRow extends Deal {
@@ -73,6 +79,8 @@ export interface Activity {
   contact_name: string | null;
   deal_name: string | null;
   overdue: boolean;
+  created_by: string | null;
+  updated_by: string | null;
 }
 
 export interface StageChange {

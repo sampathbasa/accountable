@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { dealDeleteCheck, deleteDeal, useDeal, useEditDeal } from '../api/deals';
+import { AddedBy } from '../components/AddedBy';
 import { StageBadge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { ConfirmDelete } from '../components/ConfirmDelete';
@@ -105,6 +106,7 @@ export function DealPage() {
                   },
                 ]}
               />
+              <AddedBy record={deal} />
             </Panel>
             <Panel title="Stage">
               <StageControl stage={deal.stage} onChange={changeStage} disabled={edit.isPending} />

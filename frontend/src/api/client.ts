@@ -1,6 +1,10 @@
 // Fetch wrapper. Every failure becomes an ApiError with status, message and field errors.
 
-export const NETWORK_MESSAGE = "Can't reach Accountable. Check it's still running in the terminal.";
+import { accessToken, NotSignedInError, signOut } from '../auth/session';
+
+export const NETWORK_MESSAGE =
+  "Can't reach Accountable. Check your internet connection and try again.";
+const SIGN_IN_MESSAGE = 'Sign in to continue';
 
 export class ApiError extends Error {
   status: number;
@@ -23,16 +27,34 @@ export class ApiError extends Error {
 
 type Method = 'GET' | 'POST' | 'PATCH' | 'DELETE';
 
+async function authorizedHeaders(hasBody: boolean): Promise<Record<string, string>> {
+  let token: string;
+  try {
+    token = await accessToken();
+  } catch (error) {
+    if (error instanceof NotSignedInError) throw new ApiError(401, SIGN_IN_MESSAGE);
+    throw error;
+  }
+  const headers: Record<string, string> = { Authorization: `Bearer ${token}` };
+  if (hasBody) headers['Content-Type'] = 'application/json';
+  return headers;
+}
+
 export async function request<T>(method: Method, path: string, body?: unknown): Promise<T> {
+  const headers = await authorizedHeaders(body !== undefined);
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {
       method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      headers,
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(0, NETWORK_MESSAGE);
+  }
+  if (response.status === 401) {
+    void signOut(); // Shows the sign-in screen.
+    throw new ApiError(401, SIGN_IN_MESSAGE);
   }
   if (response.status === 204) return undefined as T;
 
@@ -44,18 +66,15 @@ export async function request<T>(method: Method, path: string, body?: unknown): 
   }
   if (!response.ok) {
     // The Vite proxy answers 502 or 504 when the backend isn't running.
-    if (
-      response.status === 502 ||
-      response.status === 503 ||
-      response.status === 504 ||
-      data === null
-    ) {
+    if (response.status === 502 || response.status === 504 || data === null) {
       throw new ApiError(response.status, NETWORK_MESSAGE);
     }
-    const record = data as { message?: string; errors?: Record<string, string> };
+    const record = data as { message?: string; detail?: unknown; errors?: Record<string, string> };
+    // The backend's own 503 says it can't check the sign-in, in `detail`.
+    const detail = typeof record.detail === 'string' ? record.detail : undefined;
     const errors = record.errors ?? {};
     const message =
-      record.message ?? Object.values(errors)[0] ?? 'Something went wrong. Try again.';
+      record.message ?? detail ?? Object.values(errors)[0] ?? 'Something went wrong. Try again.';
     throw new ApiError(response.status, message, errors, data);
   }
   return data as T;

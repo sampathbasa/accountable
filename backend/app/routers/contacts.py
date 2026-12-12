@@ -3,6 +3,7 @@ from sqlalchemy import insert, update
 from sqlalchemy.engine import Connection
 
 from .. import clock, deletes, queries
+from ..auth import Person
 from ..db import Conn, activities, contacts, deals, organizations, stage_changes
 from ..schemas import MESSAGES, ContactCreate, ContactUpdate, field_error
 
@@ -20,11 +21,13 @@ def list_contacts(conn: Conn) -> list[dict]:
 
 
 @router.post("", status_code=201)
-def add_contact(body: ContactCreate, conn: Conn) -> dict:
+def add_contact(body: ContactCreate, conn: Conn, person: Person) -> dict:
     _check_organization(conn, body.organization_id)
     now = clock.now_str()
     new_id = conn.execute(
-        insert(contacts).values(**body.model_dump(), created_at=now, updated_at=now).returning(contacts.c.id)
+        insert(contacts)
+        .values(**body.model_dump(), created_at=now, updated_at=now, created_by=person, updated_by=person)
+        .returning(contacts.c.id)
     ).scalar_one()
     row = queries.contact_row(conn, new_id)
     conn.commit()
@@ -44,13 +47,17 @@ def get_contact(contact_id: int, conn: Conn) -> dict:
 
 
 @router.patch("/{contact_id}")
-def edit_contact(contact_id: int, body: ContactUpdate, conn: Conn) -> dict:
+def edit_contact(contact_id: int, body: ContactUpdate, conn: Conn, person: Person) -> dict:
     queries.get_row(conn, contacts, contact_id)
     changes = body.patch()
     if "organization_id" in changes:
         _check_organization(conn, changes["organization_id"])
     if changes:
-        conn.execute(update(contacts).where(contacts.c.id == contact_id).values(**changes, updated_at=clock.now_str()))
+        conn.execute(
+            update(contacts)
+            .where(contacts.c.id == contact_id)
+            .values(**changes, updated_at=clock.now_str(), updated_by=person)
+        )
     row = queries.contact_row(conn, contact_id)
     conn.commit()
     return row

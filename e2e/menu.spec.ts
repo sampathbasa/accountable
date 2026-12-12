@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 import { expect, seed, test } from './fixtures';
 import { api, card, column } from './helpers';
 
-// Dark mode (docs/spec.md 1.8, R13.1 to R13.8).
+// The theme choice in the user menu (R13.1 to R13.8) and the menu itself (R14.9, R14.10).
 const LIGHT_PAGE = 'rgb(240, 244, 245)'; // #F0F4F5
 const DARK_PAGE = 'rgb(4, 35, 46)'; // #04232E
 const BLACK = 'rgb(0, 0, 0)';
@@ -12,17 +12,23 @@ const SEA_MIST = 'rgb(205, 216, 219)';
 // runs. The dev server adds styles from JavaScript, and its React preamble needs its scripts.
 const BUILT_APP = 'http://localhost:5175';
 
-const toggle = (page: Page) => page.getByRole('button', { name: /^(Dark|Light) mode$/ });
+const menuButton = (page: Page) => page.getByRole('button', { name: 'Your menu' });
+
+/** Opens the menu, picks a theme and closes the menu. */
+async function choose(page: Page, theme: 'Light' | 'Dark' | 'System') {
+  await menuButton(page).click();
+  await page.getByRole('menuitemradio', { name: theme }).click();
+  await page.keyboard.press('Escape');
+}
+
 const background = (target: Locator) => target.evaluate((el) => getComputedStyle(el).backgroundColor);
 
 async function expectLight(page: Page) {
-  await expect(toggle(page)).toHaveAccessibleName('Dark mode');
   await expect(page.locator('html')).not.toHaveAttribute('data-mode');
   await expect.poll(() => background(page.locator('body'))).toBe(LIGHT_PAGE);
 }
 
 async function expectDark(page: Page) {
-  await expect(toggle(page)).toHaveAccessibleName('Light mode');
   await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
   await expect.poll(() => background(page.locator('body'))).toBe(DARK_PAGE);
 }
@@ -36,24 +42,68 @@ async function blockAppScripts(page: Page) {
   );
 }
 
-test('the toggle switches modes, and a reload keeps the choice', async ({ page }) => {
+test('the initials show, Dark is kept after a reload, and Light brings it back', async ({ page }) => {
   await page.goto('/');
+  await expect(menuButton(page)).toHaveText('TE');
   await expectLight(page);
 
-  await toggle(page).click();
+  await choose(page, 'Dark');
   await expectDark(page);
   await page.reload();
   await expectDark(page);
 
-  await toggle(page).click();
+  await choose(page, 'Light');
   await expectLight(page);
   await page.reload();
   await expectLight(page);
 });
 
+test('System follows the device without a reload, and Light stops following it (R13.8)', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto('/');
+  await choose(page, 'System');
+  await expectDark(page);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expectLight(page);
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expectDark(page);
+
+  await choose(page, 'Light');
+  await expectLight(page);
+  await page.reload();
+  await expectLight(page);
+  expect(await page.evaluate(() => localStorage.getItem('accountable-mode'))).toBe('light');
+});
+
+test('sign out shows the sign-in screen, and the other person keeps the theme', async ({ page }) => {
+  await page.goto('/');
+  await choose(page, 'Dark');
+  await menuButton(page).click();
+  await expect(page.getByText('test@example.com', { exact: true })).toBeVisible();
+  await page.getByRole('menuitem', { name: 'Sign out' }).click();
+  await expect(page.getByRole('heading', { name: 'Sign in' })).toBeVisible();
+  await expectDark(page);
+
+  await page.getByLabel('Email').fill('alex@example.com');
+  await page.getByLabel('Password').fill('test-password');
+  await page.getByRole('button', { name: 'Sign in' }).click();
+  await expect(menuButton(page)).toHaveText('AL');
+  await expectDark(page);
+});
+
+test('the menu works from the keyboard', async ({ page }) => {
+  await page.goto('/');
+  await menuButton(page).focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('menu')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toBeHidden();
+  await expect(menuButton(page)).toBeFocused();
+});
+
 test('dark mode stays on through every section and in a new tab', async ({ page, context }) => {
   await page.goto('/');
-  await toggle(page).click();
+  await choose(page, 'Dark');
   const sections = page.getByRole('navigation', { name: 'Sections' });
   for (const [name, heading] of [
     ['Pipeline', 'Pipeline'],
@@ -94,7 +144,7 @@ test('switching keeps the page, its search, sort and filter (R13.4)', async ({ p
 
   const url = page.url();
   const rows = await page.locator('tbody tr').allTextContents();
-  await toggle(page).click();
+  await choose(page, 'Dark');
   await expectDark(page);
 
   expect(page.url()).toBe(url);
@@ -113,7 +163,7 @@ test('an unknown stored value opens in light mode (R13.2)', async ({ page }) => 
 
 test('reseeding the database keeps the choice (R13.2)', async ({ page }) => {
   await page.goto('/');
-  await toggle(page).click();
+  await choose(page, 'Dark');
   seed();
   await page.reload();
   await expectDark(page);
@@ -122,7 +172,7 @@ test('reseeding the database keeps the choice (R13.2)', async ({ page }) => {
 test('dark mode reaches dialogs, menus, messages, tooltips and a dragged card (R13.5)', async ({ page, request }) => {
   const deal = (await api<any[]>(request, '/deals'))[0];
   await page.goto('/deals');
-  await toggle(page).click();
+  await choose(page, 'Dark');
   await expectDark(page);
 
   await page.getByRole('button', { name: 'Add deal' }).click();
@@ -169,18 +219,4 @@ test('dark mode reaches dialogs, menus, messages, tooltips and a dragged card (R
   expect(await background(lifted)).toBe(BLACK);
   await page.keyboard.press('Escape');
   await page.mouse.up();
-});
-
-test('the toggle works from the keyboard and shows the focus ring', async ({ page }) => {
-  await page.goto('/');
-  await expect(toggle(page)).toBeVisible();
-  for (let i = 0; i < 20 && !(await toggle(page).evaluate((el) => el === document.activeElement)); i++) {
-    await page.keyboard.press('Tab');
-  }
-  await expect(toggle(page)).toBeFocused();
-  expect(await toggle(page).evaluate((el) => getComputedStyle(el).outlineStyle)).toBe('solid');
-  expect(await toggle(page).evaluate((el) => getComputedStyle(el).outlineColor)).toBe('rgb(14, 120, 154)');
-  await page.keyboard.press('Enter');
-  await expectDark(page);
-  expect(await toggle(page).evaluate((el) => getComputedStyle(el).outlineColor)).toBe('rgb(92, 184, 216)');
 });

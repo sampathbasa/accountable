@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router';
 
 import { deleteOrganization, organizationDeleteCheck, useOrganization } from '../api/organizations';
+import { AddedBy } from '../components/AddedBy';
 import { StageBadge, StatusBadge } from '../components/Badge';
 import { Button } from '../components/Button';
 import { ConfirmDelete } from '../components/ConfirmDelete';
@@ -61,6 +62,7 @@ export function OrganizationPage() {
                 { label: 'Added', value: formatDate(org.created_at.slice(0, 10)) },
               ]}
             />
+            <AddedBy record={org} />
           </Panel>
         }
         right={

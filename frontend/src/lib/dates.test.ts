@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   addDaysISO,
@@ -8,7 +8,11 @@ import {
   formatTime,
   formatWhen,
   isISODate,
+  nowLocalDateTime,
+  setTeamZone,
+  today,
   toISODate,
+  todayISO,
 } from './dates';
 import { isLate } from './rules';
 
@@ -16,6 +20,41 @@ const ORIGINAL_TZ = process.env.TZ;
 
 afterEach(() => {
   process.env.TZ = ORIGINAL_TZ;
+  setTeamZone('Europe/London');
+  vi.useRealTimers();
+});
+
+describe("the team's today (R1.6)", () => {
+  // 23:30 UTC on 15 July is 00:30 on 16 July in London, which is on British Summer Time.
+  const LATE_EVENING_UTC = new Date(Date.UTC(2026, 6, 15, 23, 30));
+
+  function at(moment: Date, browserZone: string) {
+    process.env.TZ = browserZone;
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(moment);
+    setTeamZone('Europe/London');
+  }
+
+  it("follows the team's zone, not the browser's", () => {
+    at(LATE_EVENING_UTC, 'UTC');
+    expect(todayISO()).toBe('2026-07-16');
+    expect(toISODate(today())).toBe('2026-07-16');
+    expect(nowLocalDateTime()).toBe('2026-07-16T00:30');
+  });
+
+  it('is the day before for a team west of the browser', () => {
+    at(LATE_EVENING_UTC, 'Pacific/Auckland');
+    setTeamZone('America/Los_Angeles');
+    expect(todayISO()).toBe('2026-07-15');
+    expect(nowLocalDateTime()).toBe('2026-07-15T16:30');
+  });
+
+  it("says Today and Yesterday against the team's date", () => {
+    at(LATE_EVENING_UTC, 'UTC');
+    expect(formatWhen('2026-07-16T00:10:00')).toBe('Today 00:10');
+    expect(formatWhen('2026-07-15T22:00:00')).toBe('Yesterday 22:00');
+    expect(formatWhen('2026-07-14T22:00:00')).toBe('14 Jul 2026 22:00');
+  });
 });
 
 describe('formats', () => {

@@ -77,8 +77,10 @@ Postgres on Supabase   (the tests and dev:test: a SQLite file)
 | Fonts | Fontsource |
 | Running both servers | concurrently |
 | Backend | FastAPI, Pydantic, SQLAlchemy Core, uvicorn |
-| Postgres | A Postgres driver for SQLAlchemy, named in the plan (decision 25) |
-| Checking tokens | A JWT library that checks signatures against published public keys, named in the plan (decision 25) |
+| Postgres | psycopg 3 (`psycopg[binary]`), the driver for SQLAlchemy |
+| Checking tokens | PyJWT with its `crypto` extra, which checks signatures against the project's published public keys |
+| Time zones | `tzdata`, since Windows has no time zone database for Python's `zoneinfo` |
+| Reading `.env` | python-dotenv |
 | Tests | Vitest with Testing Library, pytest with FastAPI's TestClient, Playwright Test |
 
 All of these are popular and maintained, as `docs/TECH_STACK.md` asks. Styling uses CSS Modules with the colors and sizes in section 2.1 as CSS variables. Every color is defined once, in `styles/tokens.css`: the light values on `:root` and the dark values under `[data-mode="dark"]`. Components, stage colors, charts and the logo use only these variables, with no color values of their own.
@@ -90,7 +92,7 @@ frontend/src/
   main.tsx, App.tsx       routes and layout, and the sign-in screen while signed out
   api/                    one file per resource, typed fetch calls, TanStack Query hooks, search, config
   auth/                   signing in and out with Supabase Auth, keeping and renewing the tokens
-  components/             Sidebar, TopBar, SearchBox, UserMenu, DataTable, Dialog, ConfirmDelete, Badge, Money, Timeline, ActivityForm, AddedBy
+  components/             Sidebar, TopBar, TopSearch, SearchBox, UserMenu, DataTable, Dialog, ConfirmDelete, Badge, Money, Timeline, ActivityForm, AddedBy
   pages/                  SignIn, Dashboard, Organizations, OrganizationPage, Contacts, ContactPage, Deals, DealPage, Pipeline
   lib/                    money and date formatting in the team's time zone, stage colors and probabilities, late and overdue rules, initials, reading and saving the theme
   styles/                 brand variables for both modes and global styles
@@ -107,12 +109,15 @@ backend/
   app/
     main.py        FastAPI app, routers, start-up (settings, migrations, seed if new), serving the built frontend
     settings.py    reading and checking the settings (R16.1, R16.2)
-    auth.py        checking the token and giving each route the signed-in person; the test mode's stand-in for Supabase Auth
+    auth.py        checking the token and giving each route the signed-in person
+    stand_in_auth.py  the test mode's stand-in for Supabase Auth
+    static.py      serving the built frontend and the app's page for any other address
     clock.py       today and now in the team's time zone
     db.py          engine, tables, connection per request
     migrations.py  the numbered changes to the tables, and running the ones not yet run
     schemas.py     Pydantic models for requests and replies
     rules.py       probability, late, overdue, delete checks
+    search.py      matching names for the top bar's search
     routers/       organizations, contacts, deals, activities, dashboard, pipeline, search, config
     seed.py        sample data, also run by `npm run seed`
   tests/

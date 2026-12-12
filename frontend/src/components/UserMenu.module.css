@@ -1,0 +1,69 @@
+.trigger {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--avatar-bg);
+  color: var(--avatar-text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.content {
+  width: 240px;
+  padding: 6px;
+  background: var(--panel);
+  border-radius: 12px;
+  box-shadow: var(--shadow-menu);
+  z-index: 50;
+}
+
+.email {
+  padding: 8px 10px;
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+}
+
+.heading {
+  padding: 6px 10px 2px;
+  font-size: var(--size-label);
+  font-weight: 600;
+}
+
+.separator {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--gridline);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  outline: none;
+}
+
+.item[data-highlighted] {
+  background: var(--hover);
+}
+
+.item[data-highlighted]:focus-visible,
+.trigger:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.check {
+  display: inline-flex;
+  margin-left: auto;
+}

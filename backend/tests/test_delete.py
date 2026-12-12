@@ -6,6 +6,8 @@ from sqlalchemy import func, select
 from backend.app import positions
 from backend.app.db import activities, contacts, deals, organizations, stage_changes
 
+from . import tokens
+
 
 def count(engine, table, *where):
     with engine.connect() as conn:
@@ -167,7 +169,9 @@ def test_failure_part_way_leaves_every_row(app, engine, make, monkeypatch):
         raise RuntimeError("disk full")
 
     monkeypatch.setattr(positions, "renumber", broken)  # runs after every row is deleted
-    r = TestClient(app, raise_server_exceptions=False).delete(f"/api/organizations/{org['id']}")
+    r = TestClient(app, raise_server_exceptions=False, headers=tokens.bearer()).delete(
+        f"/api/organizations/{org['id']}"
+    )
     assert r.status_code == 500
     assert all_counts(engine) == before
 
