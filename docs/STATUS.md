@@ -65,9 +65,9 @@ Built from `docs/changes/multi-user/plan.md`. All three phases' code is in place
 - **Phase 1, sign-in and the database: built.** Backend: `settings.py`, `migrations.py`, `auth.py`, `stand_in_auth.py`, `static.py`, `routers/config.py`, Added by and Last changed by on the four record tables, `BigInteger` for `value_cents`, the team's time zone in `clock.py`, and the seed moving Postgres's ID sequences. Frontend: the config, the session with one shared renewal and tabs that share it, the sign-in screen, the token on every call, and Added by on the record pages and timelines. `Dockerfile`, `.dockerignore`, `render.yaml`, `.env.example`, `npm run dev:test`, `build` and `start`.
 - **Phase 2, search: built.** `search.py` and `GET /api/search`, `TopSearch`, `TopBar` and the layout with the top bar.
 - **Phase 3, the user menu: built.** `UserMenu` with Light, Dark and System, initials, the avatar colors, and the first paint following System. The sidebar's mode button and `ModeToggle` are gone, and `e2e/dark-mode.spec.ts` became `e2e/menu.spec.ts`.
-- **Phase 4, finish: to do.** The by-hand run against Supabase, the Render deploy, the sign-off and the review are for the user.
+- **Phase 4, finish: in progress.** The by-hand run is done: the user ran `npm run build` and `npm start` against Supabase, signed in, added and changed records, and everything worked. Still to do: the Render deploy, the sign-off and the review.
 
-Tests: the backend tests (pytest, apart from the performance tests) and 420 frontend unit tests pass. ESLint, tsc and ruff are clean. The new and changed end-to-end specs are being fixed; the full end-to-end suite hasn't run yet.
+Tests: 202 backend tests at 98.17% coverage, 5 performance tests and 420 frontend unit tests pass, and every end-to-end spec passes on GitHub Actions (run 22). ESLint, tsc, ruff and ty are clean, and the Docker image builds.
 
 Decisions made while building:
 
