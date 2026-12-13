@@ -6,6 +6,8 @@ COPY frontend/package.json frontend/
 # The root postinstall needs uv, which this stage doesn't have, and the build doesn't need it.
 RUN npm ci --ignore-scripts
 COPY frontend frontend
+# The build type-checks the unit tests too, and two read the shared cases in testdata/.
+COPY testdata testdata
 RUN npm run build
 
 # Stage 2: the backend, serving the built frontend.
