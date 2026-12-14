@@ -59,7 +59,7 @@ Library versions: every library in plan 2.5.1 installed at the major the plan na
 
 ## Multi-user progress
 
-Built from `docs/changes/multi-user/plan.md`. All three phases' code is in place in one go, not one commit per phase, and nothing is committed yet.
+Built from `docs/changes/multi-user/plan.md`. All three phases' code was built in one go, not one commit per phase.
 
 - **Phase 0: partly done.** `data/accountable.db` is copied to `data/accountable.before-multi-user.db`. The baseline `npm run check` timed out after 15 minutes on this machine, so there are no before-counts. The Supabase steps (project, asymmetric signing keys, two people, session pooler string, `.env`) are for the user.
 - **Phase 1, sign-in and the database: built.** Backend: `settings.py`, `migrations.py`, `auth.py`, `stand_in_auth.py`, `static.py`, `routers/config.py`, Added by and Last changed by on the four record tables, `BigInteger` for `value_cents`, the team's time zone in `clock.py`, and the seed moving Postgres's ID sequences. Frontend: the config, the session with one shared renewal and tabs that share it, the sign-in screen, the token on every call, and Added by on the record pages and timelines. `Dockerfile`, `.dockerignore`, `render.yaml`, `.env.example`, `npm run dev:test`, `build` and `start`.
@@ -77,6 +77,15 @@ Decisions made while building:
 - The unknown-key log names the key ID and algorithm once each, never the token.
 - `DealPage.test.tsx` retries its click on the customer offer, since Radix counts a new toast a moment after it renders and its area ignores clicks until then.
 - Some unit tests run over the one-second limit on this machine: `TopBar.test.tsx` takes 2.2 s, and some `UserMenu` tests take up to 1.4 s. The user chose to leave them for CI to judge.
+
+Review against main (`docs/REVIEW.md`): no Important findings. Two minor points were checked. One was a wrong report: the code and `docs/specs/accounts.md` agreed on the test-mode URL, and `plan.md` was the stale text, now corrected. The other, whether `test_postgres_sql.py` compiles migration 2's statements, it already does. Still open for the user: the Render deploy, the check of the onrender.com address, and the sign-off.
+
+Harness improvements at Deploy (`docs/IMPROVE.md`):
+
+- `plan.md` differed from the code and had to be corrected after review, as in the dark-mode change (its logo tokens and tooltip color). `AGENTS.md` now says to correct `plan.md` in the same commit as the code, and `docs/REVIEW.md` says to check behavior claims against the code, not only the plan.
+- The full check and the end-to-end run passed the tool timeout in both the MVP and this change (the baseline `npm run check` timed out). `AGENTS.md` now says to run them as a background job.
+- Out of date text repaired: "nothing is committed yet" above.
+- Not added, since each happened once: the Radix toast click retry, and the explicit `BEGIN` for SQLite migrations.
 
 ## Decisions made while building
 
