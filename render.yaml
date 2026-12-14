@@ -3,7 +3,6 @@ services:
     name: accountable
     runtime: docker
     plan: free
-    region: ap-northeast-1
     healthCheckPath: /api/health
     envVars:
       # Entered in Render's dashboard, never written here.
