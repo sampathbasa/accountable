@@ -388,8 +388,8 @@
   /* Figures stay beside the funnel, one row per stage band, instead of
      dropping into a list under the whole chart. */
   .funnel {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
-    gap: 12px;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: 10px;
   }
 
   .funnelFigures {

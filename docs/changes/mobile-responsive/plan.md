@@ -55,4 +55,8 @@ branch before merge: the sales funnel figures sat in a list under the chart
 pipeline card selected its text and clipped at the right screen edge (grip
 handle, no text selection, drag auto-scroll, gentler snapping); and the screen
 flickered in Safari (proximity snapping, `overflow-x: clip`, `100dvh`, and a
-compositor layer for the fixed bottom bar).
+compositor layer for the fixed bottom bar). The re-test then found the
+"Negotiation" label spilling outside its narrow funnel band: stage labels
+now shrink to fit their band's middle width (wide bands keep 14px, so
+desktop is unchanged) and the chart takes a larger share of the phone
+panel beside the figures. The same re-test found Light still looking dark on the phone: the page now declares a `color-scheme` meta tag naming the chosen theme (both for System), so a phone browser's forced-dark cannot darken an explicit Light choice.

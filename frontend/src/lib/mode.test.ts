@@ -138,6 +138,24 @@ describe('followDevice', () => {
   });
 });
 
+describe('the color-scheme meta tag', () => {
+  it('names the explicit choice, so phone browsers do not force-darken Light', () => {
+    const meta = document.createElement('meta');
+    meta.name = 'color-scheme';
+    document.head.append(meta);
+    try {
+      chooseTheme('light');
+      expect(meta.content).toBe('light');
+      chooseTheme('dark');
+      expect(meta.content).toBe('dark');
+      chooseTheme('system');
+      expect(meta.content).toBe('light dark');
+    } finally {
+      meta.remove();
+    }
+  });
+});
+
 describe('chooseTheme', () => {
   it('applies and saves the choice', () => {
     chooseTheme('dark');

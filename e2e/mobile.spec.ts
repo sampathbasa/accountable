@@ -10,9 +10,7 @@ async function sidewaysScroll(page: import('@playwright/test').Page) {
   // Tables and the board scroll inside their own area, and their content counts
   // toward documentElement.scrollWidth, so measure the page body itself: it
   // must not be wider than the screen.
-  return page.evaluate(
-    () => document.body.scrollWidth - document.documentElement.clientWidth,
-  );
+  return page.evaluate(() => document.body.scrollWidth - document.documentElement.clientWidth);
 }
 
 test.describe('at phone width', () => {
@@ -41,6 +39,37 @@ test.describe('at phone width', () => {
     expect(firstBox!.x).toBeGreaterThan(chartBox!.x + chartBox!.width - 1);
     expect(Math.abs(firstBox!.y - chartBox!.y)).toBeLessThan(60);
     expect(lastBox!.y + lastBox!.height).toBeLessThanOrEqual(chartBox!.y + chartBox!.height + 1);
+  });
+
+  test('every funnel stage label fits inside its band', async ({ page }) => {
+    for (const width of [360, 390, 430]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto('/');
+      const chart = page.getByTestId('funnel-chart');
+      await expect(chart).toBeVisible();
+      const labels = await chart.evaluate((el) => {
+        const bands = [...el.querySelectorAll('path')]
+          .map((p) => p.getBoundingClientRect())
+          .filter((r) => r.width > 20 && r.height > 20);
+        return [...el.querySelectorAll('text')].map((t, i) => {
+          // A band narrows toward the next stage, so the width available
+          // to its centred label is the average of the two band widths.
+          const middleWidth = (bands[i].width + (bands[i + 1]?.width ?? bands[i].width)) / 2;
+          return {
+            name: t.textContent,
+            textWidth: t.getBoundingClientRect().width,
+            middleWidth,
+          };
+        });
+      });
+      expect(labels).toHaveLength(5);
+      for (const label of labels) {
+        expect(
+          label.textWidth,
+          `"${label.name}" spills outside its funnel band at ${width}px`,
+        ).toBeLessThanOrEqual(label.middleWidth - 2);
+      }
+    }
   });
 
   test('navigation is a bottom bar and reaches every section', async ({ page }) => {
@@ -94,6 +123,39 @@ test.describe('at phone width', () => {
     expect(styles.cardTouchAction).toBe('pan-y');
     expect(styles.handleTouchAction).toBe('none');
     expect(styles.handleWidth).toBeGreaterThanOrEqual(44);
+  });
+
+  test('Light theme is light on a dark-mode phone and survives a reload', async ({ page }) => {
+    // The phone itself is in dark mode, as on the user's preview test: an
+    // explicit Light choice must still paint light, not follow the device.
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await page.goto('/');
+    const body = page.locator('body');
+    const background = () => body.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const choose = async (theme: 'Light' | 'Dark' | 'System') => {
+      await page.getByRole('button', { name: 'Your menu' }).click();
+      await page.getByRole('menuitemradio', { name: theme }).click();
+      await page.keyboard.press('Escape');
+    };
+
+    await choose('Dark');
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+    await expect.poll(background).toBe('rgb(4, 35, 46)');
+
+    await choose('Light');
+    await expect(page.locator('html')).not.toHaveAttribute('data-mode');
+    // The meta tag names Light alone, so the phone browser must not force-darken it.
+    await expect(page.locator('meta[name="color-scheme"]')).toHaveAttribute('content', 'light');
+    await expect.poll(background).toBe('rgb(240, 244, 245)');
+    expect(await body.evaluate((el) => getComputedStyle(el).color)).toBe('rgb(7, 59, 76)');
+
+    await page.reload();
+    await expect(page.locator('html')).not.toHaveAttribute('data-mode');
+    await expect.poll(background).toBe('rgb(240, 244, 245)');
+
+    await choose('System');
+    await expect(page.locator('html')).toHaveAttribute('data-mode', 'dark');
+    await expect.poll(background).toBe('rgb(4, 35, 46)');
   });
 
   test('a form dialog fits the screen', async ({ page }) => {

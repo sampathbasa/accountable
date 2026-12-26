@@ -41,8 +41,13 @@ function deviceQuery(): MediaQueryList | null {
   return typeof window.matchMedia === 'function' ? window.matchMedia(DARK_QUERY) : null;
 }
 
-/** Switches the page's tokens (styles/tokens.css) and the browser's own controls. */
-export function applyMode(mode: Mode): void {
+/**
+ * Switches the page's tokens (styles/tokens.css) and the browser's own controls.
+ * The color-scheme meta tag names the choice too: without it, some phone
+ * browsers force-darken a page they think has no dark mode, so an explicit
+ * Light still looked dark. System declares both and lets the device decide.
+ */
+export function applyMode(mode: Mode, choice: ThemeChoice = mode): void {
   const root = document.documentElement;
   if (mode === 'dark') {
     root.dataset.mode = 'dark';
@@ -51,6 +56,9 @@ export function applyMode(mode: Mode): void {
     delete root.dataset.mode;
     root.style.removeProperty('color-scheme');
   }
+  document
+    .querySelector('meta[name="color-scheme"]')
+    ?.setAttribute('content', choice === 'system' ? 'light dark' : choice);
 }
 
 let stopFollowing: (() => void) | null = null;
@@ -61,19 +69,21 @@ export function followDevice(choice: ThemeChoice): void {
   stopFollowing = null;
   const query = choice === 'system' ? deviceQuery() : null;
   if (!query) return;
-  const onChange = () => applyMode(resolveMode(choice, query.matches));
+  const onChange = () => applyMode(resolveMode(choice, query.matches), choice);
   query.addEventListener('change', onChange);
   stopFollowing = () => query.removeEventListener('change', onChange);
 }
 
 /** Applies, remembers and, for System, starts following the device. */
 export function chooseTheme(choice: ThemeChoice): void {
-  applyMode(resolveMode(choice, deviceQuery()?.matches ?? false));
+  applyMode(resolveMode(choice, deviceQuery()?.matches ?? false), choice);
   saveChoice(choice);
   followDevice(choice);
 }
 
 /** Called once at startup: index.html set the first paint, this keeps System in step. */
 export function startTheme(): void {
-  followDevice(readChoice());
+  const choice = readChoice();
+  applyMode(resolveMode(choice, deviceQuery()?.matches ?? false), choice);
+  followDevice(choice);
 }

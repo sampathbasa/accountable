@@ -52,6 +52,16 @@ export function SalesFunnel({ funnel }: { funnel: Dashboard['funnel'] }) {
                       value: string;
                       index: number;
                     };
+                    // A narrow band (Negotiation on a phone) is slimmer at
+                    // its middle than at the top, so shrink the label to
+                    // fit that middle width instead of spilling outside.
+                    // Wide bands keep the usual 14px, so desktop is unchanged.
+                    const next = data[index + 1]?.value ?? data[index].value;
+                    const middleWidth = (width * (1 + next / data[index].value)) / 2;
+                    const fontSize = Math.min(
+                      14,
+                      Math.max(9, (middleWidth - 10) / (value.length * 0.54)),
+                    );
                     return (
                       <text
                         x={x + width / 2}
@@ -60,7 +70,7 @@ export function SalesFunnel({ funnel }: { funnel: Dashboard['funnel'] }) {
                         dominantBaseline="central"
                         style={{
                           fontFamily: 'Instrument Sans',
-                          fontSize: 14,
+                          fontSize,
                           fontWeight: 600,
                           fill: data[index].text,
                         }}
