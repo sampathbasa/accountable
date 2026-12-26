@@ -27,6 +27,22 @@ test.describe('at phone width', () => {
     expect(await sidewaysScroll(page), 'the dashboard scrolls sideways').toBeLessThanOrEqual(0);
   });
 
+  test('the funnel figures sit right of the chart, one row per stage', async ({ page }) => {
+    await page.goto('/');
+    const chart = page.getByTestId('funnel-chart');
+    await expect(chart).toBeVisible();
+    const figures = page.locator('section[aria-label="Sales funnel"] ol li');
+    await expect(figures).toHaveCount(5);
+    const chartBox = await chart.boundingBox();
+    const firstBox = await figures.first().boundingBox();
+    const lastBox = await figures.last().boundingBox();
+    expect(chartBox && firstBox && lastBox).toBeTruthy();
+    // Beside the chart, not in a list under it, and spread over its height.
+    expect(firstBox!.x).toBeGreaterThan(chartBox!.x + chartBox!.width - 1);
+    expect(Math.abs(firstBox!.y - chartBox!.y)).toBeLessThan(60);
+    expect(lastBox!.y + lastBox!.height).toBeLessThanOrEqual(chartBox!.y + chartBox!.height + 1);
+  });
+
   test('navigation is a bottom bar and reaches every section', async ({ page }) => {
     await page.goto('/');
     const nav = page.getByRole('navigation', { name: 'Sections' });
@@ -56,6 +72,28 @@ test.describe('at phone width', () => {
     const qualified = page.getByRole('region', { name: 'Qualified column' });
     await qualified.scrollIntoViewIfNeeded();
     await expect(qualified.locator('[data-deal-id]').first()).toBeVisible();
+  });
+
+  test('a card drags by touch without selecting its text', async ({ page }) => {
+    await page.goto('/pipeline');
+    const card = page.locator('[data-deal-id]').first();
+    await expect(card).toBeVisible();
+    await expect(page.getByText('Drag a card by its grip')).toBeVisible();
+    const styles = await card.evaluate((el) => {
+      const handle = el.querySelector('[data-testid="drag-handle"]')!;
+      const cardStyle = getComputedStyle(el);
+      const handleStyle = getComputedStyle(handle);
+      return {
+        userSelect: cardStyle.userSelect,
+        cardTouchAction: cardStyle.touchAction,
+        handleTouchAction: handleStyle.touchAction,
+        handleWidth: handle.getBoundingClientRect().width,
+      };
+    });
+    expect(styles.userSelect).toBe('none');
+    expect(styles.cardTouchAction).toBe('pan-y');
+    expect(styles.handleTouchAction).toBe('none');
+    expect(styles.handleWidth).toBeGreaterThanOrEqual(44);
   });
 
   test('a form dialog fits the screen', async ({ page }) => {

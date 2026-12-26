@@ -44,5 +44,15 @@ code changes, and no new dependencies.
 | A media query changes the desktop layout | Every rule sits inside `max-width: 820px`; desktop screenshots at 1440px are compared by eye and the e2e desktop check asserts the sidebar layout |
 | The fixed bottom bar covers content or messages | Main gets bottom padding; toasts are lifted above the bar on phones |
 | Tables become unreadable if squeezed | They keep a minimum width and scroll inside their panel (decision 3) |
-| Pipeline drag and drop fights column scrolling on touch | Columns snap and scroll; card drag keeps `touch-action: manipulation`; keyboard moves are unchanged. Verified by hand in the preview before merge |
+| Pipeline drag and drop fights column scrolling on touch | Preview feedback (26 Dec 2026): dragging selected card text and clipped at the right edge. Cards now refuse text selection/callout, sideways card moves drag (`touch-action: pan-y`), a grip handle with `touch-action: none` starts a drag the browser can't take over, columns are 72vw so the next stage peeks in, snapping is proximity and off while dragging, and the board auto-scrolls. Keyboard moves unchanged |
 | iOS zooms when a small-font input is focused | Form controls are 16px at phone width |
+
+## Preview feedback fixes (26 Dec 2026)
+
+The user's phone test of the Render preview found three things, fixed on this
+branch before merge: the sales funnel figures sat in a list under the chart
+(they now stay beside it, one row per stage band, as on desktop); dragging a
+pipeline card selected its text and clipped at the right screen edge (grip
+handle, no text selection, drag auto-scroll, gentler snapping); and the screen
+flickered in Safari (proximity snapping, `overflow-x: clip`, `100dvh`, and a
+compositor layer for the fixed bottom bar).

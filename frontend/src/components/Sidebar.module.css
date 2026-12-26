@@ -79,6 +79,9 @@
     margin: 0;
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
     border-radius: 18px 18px 0 0;
+    /* Own compositor layer, so the fixed bar doesn't repaint/flicker in
+       Safari while the page scrolls under it. */
+    transform: translateZ(0);
   }
 
   .sidebar .logo,

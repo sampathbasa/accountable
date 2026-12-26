@@ -1,5 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { GripVertical } from 'lucide-react';
 import { memo } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -76,6 +77,9 @@ export const DealCard = memo(function DealCard({ deal }: { deal: DealRow }) {
         if (e.key === 'Enter' && !e.defaultPrevented) navigate(`/deals/${deal.id}`);
       }}
     >
+      <span className={styles.dragHandle} aria-hidden="true" data-testid="drag-handle">
+        <GripVertical size={20} />
+      </span>
       <CardContent deal={deal} />
     </div>
   );

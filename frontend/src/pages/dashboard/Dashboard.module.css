@@ -385,14 +385,32 @@
     padding: 0 4px;
   }
 
+  /* Figures stay beside the funnel, one row per stage band, instead of
+     dropping into a list under the whole chart. */
   .funnel {
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
     gap: 12px;
   }
 
   .funnelFigures {
-    height: auto;
-    gap: 10px;
+    height: 260px;
+    gap: 0;
+  }
+
+  .funnelFigures li {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .funnelValue {
+    font-size: 13px;
+  }
+
+  .funnelCount,
+  .carried {
+    font-size: 11px;
   }
 
   .listPanel {

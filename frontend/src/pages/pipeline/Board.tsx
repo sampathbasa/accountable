@@ -254,13 +254,15 @@ export function Board({ board, search, today, onAdd }: Props) {
     <DndContext
       sensors={sensors}
       collisionDetection={collisions}
+      autoScroll={{ threshold: { x: 0.2, y: 0.2 }, acceleration: 12, interval: 5 }}
       onDragStart={onDragStart}
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
       onDragCancel={() => setDrag(null)}
       accessibility={{ announcements }}
     >
-      <div className={styles.board}>
+      <p className={styles.dragHint}>Drag a card by its grip to move it to another stage.</p>
+      <div className={`${styles.board} ${drag ? styles.boardDragging : ''}`}>
         {STAGES.map((stage) => {
           const figures = board.columns.find((c) => c.stage === stage)!;
           const cards = columns[stage].filter(

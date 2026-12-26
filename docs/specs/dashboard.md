@@ -37,7 +37,7 @@ Part of the Accountable spec. The index is in `docs/spec.md`.
 2. Revenue won (half) beside the Sales funnel (half).
 3. Deals won and lost, Follow-ups and Recent activity, a third each.
 
-On a phone (820px wide and below) the halves and thirds stack in one column in the same order, the top figures wrap, the pipeline-by-stage ribbon becomes a two-column grid of stage blocks, and the funnel's figures sit under its chart. The follow-up and recent activity lists show in full instead of scrolling inside their panels.
+On a phone (820px wide and below) the halves and thirds stack in one column in the same order, the top figures wrap, the pipeline-by-stage ribbon becomes a two-column grid of stage blocks, and the funnel's figures stay beside its chart, one row per stage band. The follow-up and recent activity lists show in full instead of scrolling inside their panels.
 
 ### 2.7 API
 
