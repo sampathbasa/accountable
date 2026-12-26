@@ -68,3 +68,19 @@
 .overdue {
   color: var(--late-text);
 }
+
+@media (max-width: 820px) {
+  .item {
+    gap: 10px;
+  }
+
+  .followUp {
+    min-height: 44px;
+  }
+
+  .followUp input {
+    width: 22px;
+    height: 22px;
+    flex: none;
+  }
+}

@@ -7,3 +7,5 @@ Run this at Deploy, after the review fixes and before the merge.
 3. Remove anything out of date, and repair any text that was written wrongly. Check `docs/STATUS.md` for statements the git history has overtaken, such as "nothing is committed yet".
 4. Note in this change's section of `docs/STATUS.md` what went wrong and what was added, so the next round can tell what has happened before.
 5. Improve this file, so that the next round makes a better change. Keep this as the last step.
+
+Note from the mobile-responsive change: a layout check that measures sideways page scroll must not use `documentElement.scrollWidth` on pages with inner scroll areas (tables, the pipeline board), since their content counts toward it. Measure the body width, and check phone and desktop widths on every layout change (`docs/REVIEW.md`).

@@ -33,3 +33,20 @@
   font-size: var(--size-label);
   opacity: 0.8;
 }
+
+@media (max-width: 820px) {
+  .tabs {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .tab {
+    flex: none;
+    height: 44px;
+    padding: 0 14px;
+    white-space: nowrap;
+  }
+}

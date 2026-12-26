@@ -67,3 +67,18 @@
   display: inline-flex;
   margin-left: auto;
 }
+
+@media (max-width: 820px) {
+  .trigger {
+    width: 44px;
+    height: 44px;
+  }
+
+  .content {
+    width: min(240px, calc(100vw - 32px));
+  }
+
+  .item {
+    height: 48px;
+  }
+}

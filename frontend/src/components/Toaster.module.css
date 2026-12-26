@@ -70,3 +70,22 @@
 .error .close:hover {
   background: var(--hover);
 }
+
+@media (max-width: 820px) {
+  .viewport {
+    right: 16px;
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    left: 16px;
+    width: auto;
+    max-width: none;
+  }
+
+  .action {
+    height: 44px;
+  }
+
+  .close {
+    width: 44px;
+    height: 44px;
+  }
+}

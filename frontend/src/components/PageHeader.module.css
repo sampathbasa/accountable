@@ -29,3 +29,18 @@
   flex-wrap: wrap;
   justify-content: flex-end;
 }
+
+@media (max-width: 820px) {
+  .header {
+    flex-wrap: wrap;
+    min-height: 0;
+  }
+
+  .titleRow {
+    flex-wrap: wrap;
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+}

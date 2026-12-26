@@ -23,3 +23,13 @@
 .stage:disabled {
   opacity: 0.6;
 }
+
+@media (max-width: 820px) {
+  .control {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stage {
+    height: 48px;
+  }
+}

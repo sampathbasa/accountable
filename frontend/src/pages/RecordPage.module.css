@@ -34,3 +34,20 @@
   font-family: var(--font-mono);
   font-size: 18px;
 }
+
+@media (max-width: 820px) {
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px 12px;
+    padding: 10px 0;
+  }
+
+  .rowName {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .figure {
+    font-size: 16px;
+  }
+}

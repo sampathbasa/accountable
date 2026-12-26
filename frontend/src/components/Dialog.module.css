@@ -63,3 +63,25 @@
   gap: 12px;
   margin-top: 24px;
 }
+
+@media (max-width: 820px) {
+  .content {
+    width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 20px 16px;
+  }
+
+  .close {
+    width: 44px;
+    height: 44px;
+    flex: none;
+  }
+
+  .actions {
+    flex-wrap: wrap;
+  }
+
+  .actions > * {
+    flex: 1 1 auto;
+  }
+}

@@ -338,3 +338,78 @@
 .recentMove {
   background: var(--icon-move-bg);
 }
+
+@media (max-width: 820px) {
+  .halves,
+  .thirds {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    padding: 18px 16px;
+  }
+
+  .panelHead {
+    flex-wrap: wrap;
+  }
+
+  .top {
+    padding: 20px 16px 18px;
+  }
+
+  .figures {
+    flex-wrap: wrap;
+    gap: 18px 28px;
+    margin-bottom: 20px;
+  }
+
+  .spacer {
+    display: none;
+  }
+
+  .big {
+    font-size: 32px;
+  }
+
+  .ribbon {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .ribbonItem {
+    min-width: 0;
+  }
+
+  .ribbonSub {
+    padding: 0 4px;
+  }
+
+  .funnel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .funnelFigures {
+    height: auto;
+    gap: 10px;
+  }
+
+  .listPanel {
+    max-height: none;
+  }
+
+  .list {
+    overflow-y: visible;
+  }
+
+  .chip {
+    height: 40px;
+    padding: 0 14px;
+  }
+
+  .check {
+    width: 24px;
+    height: 24px;
+  }
+}

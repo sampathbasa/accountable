@@ -30,7 +30,7 @@ Part of the Accountable spec. The index is in `docs/spec.md`. Deals themselves a
 **Pipeline board**, as in `docs/mockups/2-stage-colors/pipeline.png`:
 
 - The header row has the page title, a small panel with the board's open value and expected revenue, the search box and Add deal.
-- Six columns: the four open ones share the width equally, and Won and Lost are a little narrower, so all six fit at 1280px. Below that, the board scrolls sideways.
+- Six columns: the four open ones share the width equally, and Won and Lost are a little narrower, so all six fit at 1280px. Below that, the board scrolls sideways. On a phone (820px wide and below) each column is most of the screen width and the board snaps column by column, so one stage is read at a time.
 - Each column starts with a solid stage-colored header block. It shows the stage name, the card count, the total value in large JetBrains Mono, and the expected revenue. Won and Lost say "Last 90 days" instead.
 - Open columns have an Add deal button straight under the header. Won and Lost end with a note linking to older deals in Deals.
 - Cards are the panel color, white or black by mode, with the value and a probability pill in the stage's badge colors on the first line, then the deal name, the organization and the close date.

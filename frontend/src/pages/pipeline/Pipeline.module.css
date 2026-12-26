@@ -166,3 +166,32 @@
 .columnNote a {
   font-weight: 600;
 }
+
+@media (max-width: 820px) {
+  .totals {
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    padding: 14px 16px;
+  }
+
+  .board {
+    grid-template-columns: repeat(6, 78vw);
+    gap: 14px;
+    max-width: 100%;
+    padding: 0 2px 12px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .column {
+    scroll-snap-align: start;
+  }
+
+  .addCard {
+    height: 48px;
+  }
+
+  .card {
+    padding: 16px;
+  }
+}

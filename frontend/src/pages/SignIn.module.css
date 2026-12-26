@@ -48,3 +48,13 @@
   margin-top: 16px;
   font-size: var(--size-label);
 }
+
+@media (max-width: 820px) {
+  .page {
+    padding: 16px;
+  }
+
+  .panel {
+    padding: 24px 20px;
+  }
+}

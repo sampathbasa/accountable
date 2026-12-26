@@ -167,6 +167,22 @@ Harness improvements at Deploy (`docs/IMPROVE.md`), for mistakes that had happen
 - The sign-off by a person was still to do when the MVP and this change reached review. The review's plan pass in `docs/REVIEW.md` now reports by-hand checks that aren't recorded as done.
 - `docs/IMPROVE.md` now reads the earlier changes' history and has this kind of note written in `docs/STATUS.md`.
 
+## Mobile responsive layout (mobile-responsive branch)
+
+Built from `docs/changes/mobile-responsive/plan.md`. Layout only: CSS media queries at `max-width: 820px` in the existing CSS Modules, no behavior, API or backend changes, and no new dependencies. The desktop layout above 820px is unchanged.
+
+- **Navigation:** on a phone the sidebar becomes a fixed bottom bar with the five sections as icon-and-label links; the logo and tagline are hidden there, content gets bottom padding, and messages sit above the bar. The top bar search flexes and its results fit the screen.
+- **Dashboard:** halves and thirds stack, figures wrap, the stage ribbon is a two-column grid, the funnel stacks, and the follow-up and recent lists show in full.
+- **Tables:** a table keeps a readable minimum width and scrolls sideways inside its panel; the search box is full width, filter tabs scroll sideways, and rows are taller.
+- **Pipeline:** each column is 78vw and the board snaps column by column; totals wrap.
+- **Record pages and timelines:** details stack above linked records and the timeline; follow-up checkboxes are larger.
+- **Dialogs and forms:** dialogs fit within the screen and scroll inside themselves, form rows stack, stage choices are two across, inputs and buttons are at least 44px, and form controls are 16px so iOS doesn't zoom on focus.
+- **Docs:** `docs/spec.md` no longer lists a phone layout as not-yet; `docs/specs/look.md` describes the phone layout, and the tables, dashboard and pipeline area files note their phone behavior (new R5.7). `docs/STANDARDS.md` has the responsive rules and `docs/REVIEW.md` a phone-and-desktop layout pass.
+
+Tests: `npm run check:quick` passes all 9 checks (gitleaks, Prettier, ESLint, tsc, ruff format, ruff check, ty, 420 frontend unit tests in 58 files, 202 backend tests plus 5 performance tests). New `e2e/mobile.spec.ts` (6 tests) passes: dashboard, bottom navigation, table scrolling, pipeline columns and a dialog at 390px, and the retained sidebar at 1440px. The full end-to-end suite passes too: 58 tests. Screenshots at phone and desktop widths were taken in test mode for the user's review. Still to do: the user's phone review on a Render preview, then merge and deploy only with the user's approval.
+
+Harness note: measuring sideways page scroll with `documentElement.scrollWidth` fails on pages whose tables or board scroll inside their own area, because that inner content counts toward it even when the page itself fits. `e2e/mobile.spec.ts` measures `document.body.scrollWidth` instead, and `docs/REVIEW.md` now asks for the phone-and-desktop check on layout changes.
+
 ## Ideas for later
 
 - Pipeline: the user didn't like the transition effect when a card is moved from one stage to another.

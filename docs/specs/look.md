@@ -113,6 +113,15 @@ Light mode had a few pairs under 4.5:1 before dark mode was added, and R13.7 kee
 - Forms open in a dialog 520px wide. Required fields are marked "Required". Errors show under the field.
 - Messages after an action (saved, deleted, move refused, the offer in R3.9) appear at the bottom right for 4 seconds, or 10 seconds for R3.9.
 
+**Phone layout (820px wide and below).** The desktop layout above is unchanged wider than that.
+
+- The sidebar becomes a fixed bar at the bottom of the screen: the five sections as icon-and-label links, each about 56px tall. The logo and tagline are not shown there. Content has room at the bottom so the bar never covers it, and messages appear above the bar.
+- The top bar keeps the search box and the initials button; the search box takes the width that's left, and its results fit the screen.
+- Panels stack in one column with 16px page padding. The page itself never scrolls sideways; tables and the pipeline board scroll sideways inside their own area instead.
+- Record pages stack: details first, then linked records and the timeline.
+- Dialogs fit within the screen with a small margin and scroll inside themselves. Form fields stack in one column.
+- Touch targets are about 44px or taller, and form controls are 16px so iOS doesn't zoom when a field is focused.
+
 ### 2.12 Chosen mockup
 
 On 2026-12-09 the user chose direction 2, "Stage colors", from the three in `docs/mockups/`. Its screenshots, `docs/mockups/2-stage-colors/dashboard.png` and `pipeline.png`, are the reference for how the dashboard and the pipeline should look. Sections 2.1 and 2.3 have been updated to match it. The mockup is light mode only. Dark mode has no mockup; section 2.1 and the brand skill's dark surfaces define how it looks.

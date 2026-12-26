@@ -67,3 +67,14 @@
 .quiet:not(:disabled):hover {
   background: var(--hover);
 }
+
+@media (max-width: 820px) {
+  .button {
+    height: 48px;
+  }
+
+  .small {
+    height: 44px;
+    padding: 0 14px;
+  }
+}
